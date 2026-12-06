@@ -5,69 +5,65 @@
 #include <WiFi.h>
 #include <time.h>
 #include "secrets.h"
+#include "util.h"
+#include "widgets/DateWidget.h"
+#include "widgets/NameWidget.h"
 
-// Verified pins: SCK=13, MOSI=14, CS=15, RST=12, DC=11, BUSY=10
+
+// Pins: SCK=13, MOSI=14, CS=15, RST=12, DC=11, BUSY=10
 GxEPD2_BW<GxEPD2_750_T7, GxEPD2_750_T7::HEIGHT> display(
   GxEPD2_750_T7(15, 11, 12, 10)
 );
 
-const char* tzInfo    = "CET-1CEST,M3.5.0,M10.5.0/3";
-const char* ntpServer = "de.pool.ntp.org";
+// Display name in pixels
+int16_t NAME_WIDTH = 200;
+NameWidget nameWidget(1, 1, NAME_WIDTH, 30, 5);
+DateWidget dateWidget(NAME_WIDTH + 2, 1, 130, 30, 5);
 
+
+BaseWidget* widgets[] = { &dateWidget, &nameWidget };
+constexpr size_t WIDGET_COUNT = sizeof(widgets) / sizeof(widgets[0]);
+
+void redrawDashboard() {
+  display.setFullWindow();
+  display.fillScreen(GxEPD_WHITE);
+
+  for (size_t i = 0; i < WIDGET_COUNT; i++) {
+    widgets[i]->draw(display);
+    widgets[i]->clearDirty();
+  }
+
+  display.display();
+  display.hibernate();
+}
 
 void setup() {
   Serial.begin(115200);
 
-  WiFi.begin(WIFI_SSID, WIFI_PASS);
-  Serial.print("Connecting to Wi-Fi");
+  initWIFI();
 
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-    Serial.print(".");
-  }
-  Serial.println(" connected!");
+  initTime();
 
-  // Sync time and apply timezone rules
-  configTzTime(tzInfo, ntpServer);
-
-    
   SPI.begin(13, -1, 14, 15);
   display.init(115200, true, 20, false);
   display.setRotation(0);
-
-  display.setFullWindow();
-  display.firstPage();
-  
-  display.fillScreen(GxEPD_WHITE);
-
-  // Draw a framed banner and circle badge
-  display.drawRoundRect(40, 40, 720, 400, 20, GxEPD_BLACK);
-  display.fillCircle(400, 210, 70, GxEPD_BLACK);
-  display.fillCircle(400, 210, 45, GxEPD_WHITE);
-
-  // Draw centered-ish label below
-  display.setFont(&FreeMonoBold18pt7b);
-  display.setTextColor(GxEPD_BLACK);
-  display.setCursor(255, 340);
-  display.print("HELLO E-INK!");
-
-
-
-  display.hibernate();
-
 }
 
 void loop()
 {
-    struct tm timeinfo;
-    if (!getLocalTime(&timeinfo)) {
-        Serial.println("Waiting for NTP time sync...");
-    } else {
-        // Print formatted date and time (e.g., 2026-12-06 17:45:00)
-        Serial.println(&timeinfo, "%Y-%m-%d %H:%M:%S");
-        
-        // Or access individual integers:
-        // timeinfo.tm_hour, timeinfo.tm_min, timeinfo.tm_sec
+  unsigned long now = millis();
+  bool anyDirty = false;
+
+  for (size_t i = 0; i < WIDGET_COUNT; i++) {
+    if (widgets[i]->tick(now)) {
+      anyDirty = true;
     }
-    delay(1000);
+  }
+
+  // Only refresh the physical screen if at least one widget's data changed
+  if (anyDirty) {
+    redrawDashboard();
+  }
+
+  delay(5000);
 }

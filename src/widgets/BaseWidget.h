@@ -23,8 +23,8 @@ class BaseWidget {
       gfx.print(text);
     }
 
-    void drawCardFrame(Adafruit_GFX& gfx, uint16_t radius = 14) {
-      gfx.drawRoundRect(topLeftCornerX, topLeftCornerY, width, height, radius, 0x0000);
+    void drawCardFrame(Adafruit_GFX& gfx) {
+      gfx.drawRoundRect(topLeftCornerX, topLeftCornerY, width, height, this->borderRadius, 0x0000);
     }
   public:
     BaseWidget(int16_t topLeftCornerX, int16_t topLeftCornerY, int16_t width, int16_t height, int16_t borderRadius = 0, unsigned long updateIntervalMs = 30000) {
