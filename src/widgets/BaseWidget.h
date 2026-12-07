@@ -23,6 +23,14 @@ class BaseWidget {
       gfx.print(text);
     }
 
+    void drawOffsetText(Adafruit_GFX& gfx, const char* text, int16_t baselineY, int16_t offsetX) {
+      int16_t x1, y1;
+      uint16_t tw, th;
+      gfx.getTextBounds(text, 0, baselineY, &x1, &y1, &tw, &th);
+      gfx.setCursor(topLeftCornerX + (width - tw) / 2 + offsetX, baselineY);
+      gfx.print(text);
+    }
+
     void drawCardFrame(Adafruit_GFX& gfx) {
       gfx.drawRoundRect(topLeftCornerX, topLeftCornerY, width, height, this->borderRadius, 0x0000);
     }
