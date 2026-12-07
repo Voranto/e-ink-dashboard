@@ -9,6 +9,7 @@ class BaseWidget {
     int16_t height;
     int16_t width;
     int16_t borderRadius;
+    bool drawBorder = true;
 
     bool dirty = true;
 
@@ -32,14 +33,19 @@ class BaseWidget {
     }
 
     void drawCardFrame(Adafruit_GFX& gfx) {
+      if (!drawBorder) return;
       gfx.drawRoundRect(topLeftCornerX, topLeftCornerY, width, height, this->borderRadius, 0x0000);
     }
   public:
+    // borderRadius = -1 to not draw border
     BaseWidget(int16_t topLeftCornerX, int16_t topLeftCornerY, int16_t width, int16_t height, int16_t borderRadius = 0, unsigned long updateIntervalMs = 30000) {
       this->topLeftCornerX = topLeftCornerX;
       this->topLeftCornerY = topLeftCornerY;
       this->width = width;
       this->height = height;
+      if (borderRadius == -1) {
+        this->drawBorder = false;
+      }
       this->borderRadius = borderRadius;
       this->updateIntervalMs = updateIntervalMs;
     }
