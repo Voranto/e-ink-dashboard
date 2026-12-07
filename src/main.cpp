@@ -8,7 +8,7 @@
 #include "util.h"
 #include "widgets/DateWidget.h"
 #include "widgets/NameWidget.h"
-
+#include "widgets/WeatherWidget.h"
 
 // Pins: SCK=13, MOSI=14, CS=15, RST=12, DC=11, BUSY=10
 GxEPD2_BW<GxEPD2_750_T7, GxEPD2_750_T7::HEIGHT> display(
@@ -17,11 +17,11 @@ GxEPD2_BW<GxEPD2_750_T7, GxEPD2_750_T7::HEIGHT> display(
 
 // Display name in pixels
 int16_t NAME_WIDTH = 200;
-NameWidget nameWidget(1, 1, NAME_WIDTH, 30, 5);
-DateWidget dateWidget(NAME_WIDTH + 2, 1, 130, 30, 5);
+NameWidget nameWidget(1, 1, NAME_WIDTH, 40, 5);
+DateWidget dateWidget(NAME_WIDTH + 2, 1, 130, 40, 5);
+WeatherWidget weatherWidget(NAME_WIDTH + 134, 1, 200, 40, 5);
 
-
-BaseWidget* widgets[] = { &dateWidget, &nameWidget };
+BaseWidget* widgets[] = { &dateWidget, &nameWidget, &weatherWidget };
 constexpr size_t WIDGET_COUNT = sizeof(widgets) / sizeof(widgets[0]);
 
 void redrawDashboard() {
