@@ -64,7 +64,7 @@ class NbaMonitor : public BaseMonitor {
     }
     
     bool update() override {
-      if (!(this->teamId <= 0)) {
+      if (this->teamId <= 0) {
         this->teamId = this->getTeamId();
         if (this->teamId <= 0) return false;
       }
