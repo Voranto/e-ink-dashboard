@@ -2,6 +2,8 @@
 #include <tuple>
 #include <GxEPD2_BW.h>
 
+unsigned long defaultUpdateInterval = 1000 * 60 * 30;
+
 class BaseWidget {
   protected:
     int16_t topLeftCornerX;

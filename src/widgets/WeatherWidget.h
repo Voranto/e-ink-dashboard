@@ -1,5 +1,4 @@
 #pragma once
-#include "BaseWidget.h"
 #include <Fonts/FreeSans9pt7b.h>
 #include <HTTPClient.h>
 #include "secrets.h"
@@ -18,7 +17,6 @@
 #include "icons/weather/snow.xbm"
 #include "icons/weather/cloud_wind.xbm"
 // Every 30 minutes
-int updateInterval = 1000 * 60 * 30;
 
 struct WeatherIcon {
   const char* code;
@@ -63,7 +61,7 @@ class WeatherWidget : public BaseWidget {
 
   public:
     WeatherWidget(int16_t topLeftCornerX, int16_t topLeftCornerY, int16_t width, int16_t height, int16_t borderRadius = 0)
-      : BaseWidget(topLeftCornerX, topLeftCornerY, width, height, borderRadius, updateInterval) {
+      : BaseWidget(topLeftCornerX, topLeftCornerY, width, height, borderRadius, defaultUpdateInterval) {
       }
     
     bool fetchData() override {

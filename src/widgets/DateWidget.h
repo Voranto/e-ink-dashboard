@@ -9,7 +9,7 @@ class DateWidget : public BaseWidget {
 
   public:
     DateWidget(int16_t topLeftCornerX, int16_t topLeftCornerY, int16_t width, int16_t height, int16_t borderRadius = 0)
-      : BaseWidget(topLeftCornerX, topLeftCornerY, width, height, borderRadius, 30000) {}
+      : BaseWidget(topLeftCornerX, topLeftCornerY, width, height, borderRadius, defaultUpdateInterval) {}
     
     bool fetchData() override {
       struct tm timeinfo;

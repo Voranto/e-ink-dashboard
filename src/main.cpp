@@ -9,19 +9,25 @@
 #include "widgets/DateWidget.h"
 #include "widgets/NameWidget.h"
 #include "widgets/WeatherWidget.h"
-
+#include "widgets/MonitoringWidget.h"
+#include "monitor/NbaMonitor.h"
 // Pins: SCK=13, MOSI=14, CS=15, RST=12, DC=11, BUSY=10
 GxEPD2_BW<GxEPD2_750_T7, GxEPD2_750_T7::HEIGHT> display(
   GxEPD2_750_T7(15, 11, 12, 10)
 );
 
+int16_t defaultBorderRadius = 5;
+
 // Display name in pixels
 int16_t NAME_WIDTH = 200;
-NameWidget nameWidget(1, 1, NAME_WIDTH, 40, 5);
-DateWidget dateWidget(NAME_WIDTH + 2, 1, 130, 40, 5);
-WeatherWidget weatherWidget(NAME_WIDTH + 134, 1, 90, 40, 5);
+NameWidget nameWidget(1, 1, NAME_WIDTH, 40, defaultBorderRadius);
+DateWidget dateWidget(NAME_WIDTH + 2, 1, 130, 40, defaultBorderRadius);
+WeatherWidget weatherWidget(NAME_WIDTH + 134, 1, 90, 40, defaultBorderRadius);
+MonitoringWidget monitoringWidget(1,42, 250 ,300, defaultBorderRadius);
 
-BaseWidget* widgets[] = { &dateWidget, &nameWidget, &weatherWidget };
+NbaMonitor sasMonitor("SAS");
+
+BaseWidget* widgets[] = { &dateWidget, &nameWidget, &weatherWidget, &monitoringWidget };
 constexpr size_t WIDGET_COUNT = sizeof(widgets) / sizeof(widgets[0]);
 
 void redrawDashboard() {
@@ -43,6 +49,9 @@ void setup() {
   initWIFI();
 
   initTime();
+
+  monitoringWidget.addMonitor(&sasMonitor);
+
 
   SPI.begin(13, -1, 14, 15);
   display.init(115200, true, 20, false);
