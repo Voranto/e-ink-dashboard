@@ -21,7 +21,7 @@ class TradingMonitor : public BaseMonitor {
   public:
   TradingMonitor(std::string ticker) {
       this->ticker = ticker;
-      client.setInsecure();
+      client.setCACertBundle(x509_crt_bundle, x509_crt_bundle_len);
     }
     
     bool update() override {

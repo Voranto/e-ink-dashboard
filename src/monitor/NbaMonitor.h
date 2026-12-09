@@ -25,7 +25,7 @@ class NbaMonitor : public BaseMonitor {
   public:
     NbaMonitor(std::string teamName) {
       this->teamName = teamName;
-      client.setInsecure();
+      client.setCACertBundle(x509_crt_bundle, x509_crt_bundle_len);
     }
 
     int getTeamId() {

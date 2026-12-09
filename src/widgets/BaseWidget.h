@@ -1,6 +1,7 @@
 #pragma once
 #include <tuple>
 #include <GxEPD2_BW.h>
+#include <esp32_cert_bundle.h>
 
 unsigned long defaultUpdateInterval = 1000 * 60 * 30;
 

@@ -1,5 +1,6 @@
 #pragma once
 #include <Fonts/FreeSans9pt7b.h>
+#include "BaseWidget.h"
 #include <HTTPClient.h>
 #include "secrets.h"
 #include <ArduinoJson.h>
@@ -55,6 +56,7 @@ class WeatherWidget : public BaseWidget {
     std::string iconSrc;
 
     HTTPClient http;
+    WiFiClientSecure client;
     std::string url = "https://api.openweathermap.org/data/2.5/weather?lat=" + std::to_string(LATITUDE) + 
                   "&lon=" + std::to_string(LONGITUDE) + "&units=metric" +
                   "&appid=" + WEATHER_API_KEY;
@@ -65,8 +67,8 @@ class WeatherWidget : public BaseWidget {
       }
     
     bool fetchData() override {
-      WiFiClientSecure client;
-      client.setInsecure();
+      
+      client.setCACertBundle(x509_crt_bundle, x509_crt_bundle_len);
       http.begin(client, url.c_str());
       int httpCode = http.GET();
       if (httpCode == HTTP_CODE_OK) {
