@@ -2,6 +2,7 @@
 #include <tuple>
 #include <GxEPD2_BW.h>
 #include <WiFiClientSecure.h>
+#include <WiFiClient.h>
 
 unsigned long defaultUpdateInterval = 1000UL * 60 * 30;
 

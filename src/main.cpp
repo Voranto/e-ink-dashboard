@@ -12,6 +12,7 @@
 #include "widgets/NameWidget.h"
 #include "widgets/WeatherWidget.h"
 #include "widgets/MonitoringWidget.h"
+#include "widgets/TodoWidget.h"
 #include "monitor/NbaMonitor.h"
 #include "monitor/TradingMonitor.h"
 
@@ -20,7 +21,8 @@ GxEPD2_BW<GxEPD2_750_T7, GxEPD2_750_T7::HEIGHT> display(
   GxEPD2_750_T7(15, 11, 12, 10)
 );
 
-WiFiClientSecure sharedClient;
+WiFiClientSecure sharedClientSecure;
+WiFiClient sharedClient;
 
 int16_t defaultBorderRadius = 5;
 
@@ -28,18 +30,20 @@ int16_t defaultBorderRadius = 5;
 int16_t NAME_WIDTH = 200;
 NameWidget nameWidget(1, 1, NAME_WIDTH, 40, defaultBorderRadius);
 DateWidget dateWidget(NAME_WIDTH + 2, 1, 130, 40, defaultBorderRadius);
-WeatherWidget weatherWidget(NAME_WIDTH + 134, 1, 90, 40, defaultBorderRadius, sharedClient);
+WeatherWidget weatherWidget(NAME_WIDTH + 134, 1, 90, 40, defaultBorderRadius, sharedClientSecure);
 MonitoringWidget monitoringWidget(1,42, 250 ,300, defaultBorderRadius);
 
-NbaMonitor sasMonitor("SAS", sharedClient);
-NbaMonitor gswMonitor("GSW", sharedClient);
+NbaMonitor sasMonitor("SAS", sharedClientSecure);
+NbaMonitor gswMonitor("GSW", sharedClientSecure);
 
-TradingMonitor nvdaMonitor("NVDA", sharedClient);
-TradingMonitor anthropicMonitor("ANT", sharedClient);
-TradingMonitor googleMonitor("GOOGL", sharedClient);
+TradingMonitor nvdaMonitor("NVDA", sharedClientSecure);
+TradingMonitor anthropicMonitor("ANT", sharedClientSecure);
+TradingMonitor googleMonitor("GOOGL", sharedClientSecure);
+TradingMonitor microsoftMonitor("MSFT", sharedClientSecure);
 
+TodoWidget todoWidget(253, 42, 250, 300, defaultBorderRadius, sharedClient);
 
-BaseWidget* widgets[] = { &dateWidget, &nameWidget, &weatherWidget, &monitoringWidget };
+BaseWidget* widgets[] = { &dateWidget, &nameWidget, &weatherWidget, &monitoringWidget, &todoWidget};
 constexpr size_t WIDGET_COUNT = sizeof(widgets) / sizeof(widgets[0]);
 
 void redrawDashboard() {
@@ -62,13 +66,14 @@ void setup() {
 
   initTime();
 
-  sharedClient.setCACertBundle(x509_crt_bundle, x509_crt_bundle_len);
+  sharedClientSecure.setCACertBundle(x509_crt_bundle, x509_crt_bundle_len);
 
   monitoringWidget.addMonitor(&sasMonitor);
   monitoringWidget.addMonitor(&gswMonitor);
   monitoringWidget.addMonitor(&nvdaMonitor);
   monitoringWidget.addMonitor(&anthropicMonitor);
   monitoringWidget.addMonitor(&googleMonitor);
+  monitoringWidget.addMonitor(&microsoftMonitor);
 
   SPI.begin(13, -1, 14, 15);
   display.init(115200, true, 20, false);

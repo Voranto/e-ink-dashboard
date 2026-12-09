@@ -156,7 +156,7 @@ class NbaMonitor : public BaseMonitor {
       }
     
       // 3. More than 24 hours away -> show DD.MM.
-      strftime(timeBuf, sizeof(timeBuf), "%d / %m.", &localTipoff);
+      strftime(timeBuf, sizeof(timeBuf), "%d/%m.", &localTipoff);
       return "NBA: " +std::string(timeBuf) + " " + matchup;
     }      
 };
