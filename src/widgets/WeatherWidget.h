@@ -122,7 +122,7 @@ class WeatherWidget : public BaseWidget {
     void draw(Adafruit_GFX& gfx) override {
       drawCardFrame(gfx);
       u8g2.setFont(NORMAL_TEXT_FONT); 
-      snprintf(tempStr, sizeof(tempStr), "%d ºC", lastTemp);
+      snprintf(tempStr, sizeof(tempStr), "%d °C", lastTemp);
       drawOffsetText(tempStr, topLeftCornerY + height / 2 + 5, 16);
 
       drawIcon(gfx);
