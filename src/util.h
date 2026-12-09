@@ -1,5 +1,5 @@
 #pragma once
-
+#include "pins.h"
 void initWIFI() {
   WiFi.begin(WIFI_SSID, WIFI_PASS);
   Serial.print("Connecting to Wi-Fi");
@@ -25,4 +25,8 @@ void initTime() {
     Serial.print(".");
   }
   Serial.println(" synced!");
+}
+
+void initRedrawDashboardButton() {
+  pinMode(REDRAW_DASHBOARD_BUTTON, INPUT);
 }

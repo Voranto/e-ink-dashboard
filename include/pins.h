@@ -11,3 +11,6 @@
 #include <DHT.h>
 #define TEMP_SENSOR_DATA 7
 #define DHTTYPE DHT11
+
+// Buttons
+#define REDRAW_DASHBOARD_BUTTON 6

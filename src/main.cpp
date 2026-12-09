@@ -109,19 +109,23 @@ void loop()
   unsigned long now = millis();
   bool anyDirty = false;
 
+  bool currentRedrawDasboardButton = digitalRead(REDRAW_DASHBOARD_BUTTON);
+  bool buttonPressed = (lastRedrawDasboardButton == LOW && currentRedrawDasboardButton == HIGH);
+  lastRedrawDasboardButton = currentRedrawDasboardButton;
+
   for (size_t i = 0; i < WIDGET_COUNT; i++) {
-    if (widgets[i]->tick(now)) {
+    if (widgets[i]->tick(now, buttonPressed)) {
       anyDirty = true;
     }
   }
 
-  bool currentRedrawDasboardButton = digitalRead(REDRAW_DASHBOARD_BUTTON);
+  
 
   // Only refresh the physical screen if at least one widget's data changed
-  if (anyDirty || (lastRedrawDasboardButton == LOW && currentRedrawDasboardButton == HIGH)) {
+  if (anyDirty || buttonPressed) {
     redrawDashboard();
   }
   lastRedrawDasboardButton = currentRedrawDasboardButton;
 
-  delay(5000);
+  delay(50);
 }
