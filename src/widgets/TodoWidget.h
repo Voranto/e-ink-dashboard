@@ -17,8 +17,8 @@ class TodoWidget : public BaseWidget {
     WiFiClient& client;
     
   public:
-    TodoWidget(int16_t topLeftCornerX, int16_t topLeftCornerY, int16_t width, int16_t height, int16_t borderRadius, WiFiClient& sharedClient)
-      : BaseWidget(topLeftCornerX, topLeftCornerY, width, height, borderRadius, defaultUpdateInterval),  client(sharedClient) {}
+    TodoWidget(int16_t topLeftCornerX, int16_t topLeftCornerY, int16_t width, int16_t height, int16_t borderRadius, U8G2_FOR_ADAFRUIT_GFX& u8g2Ref, WiFiClient& sharedClient)
+      : BaseWidget(topLeftCornerX, topLeftCornerY, width, height, borderRadius, u8g2Ref, defaultUpdateInterval),  client(sharedClient) {}
     
     bool fetchData() override {
       http.begin(client, url.c_str());
@@ -52,19 +52,17 @@ class TodoWidget : public BaseWidget {
 
     void draw(Adafruit_GFX& gfx) override {
       drawCardFrame(gfx);
-      gfx.setTextColor(0x0000);
-      gfx.setFont(&FreeSans12pt7b);
-      drawCenteredText(gfx, this->title.c_str(), topLeftCornerY + 25);
+      u8g2.setFont(TITLE_TEXT_FONT);
+      drawCenteredText(this->title.c_str(), topLeftCornerY + 25);
 
-      gfx.setFont(&FreeSans9pt7b);
-      gfx.setTextSize(1);
+      u8g2.setFont(NORMAL_TEXT_FONT);
       int16_t cursorY = topLeftCornerY + 38;
       const uint16_t maxTextWidth = width - 16;
       const int16_t lineHeight = 20;
       const int16_t bottomLimit = topLeftCornerY + height - 10;
 
       for (const std::string& todo : todos) {
-        std::vector<std::string> wrappedLines = wrapText(gfx, todo, maxTextWidth);
+        std::vector<std::string> wrappedLines = wrapText(u8g2, todo, maxTextWidth);
         if (wrappedLines.empty()) continue;
 
         int16_t blockHeight = 12 + (wrappedLines.size() * lineHeight);
@@ -76,7 +74,7 @@ class TodoWidget : public BaseWidget {
 
         int16_t textY = cursorY + 22;
         for (const std::string& line : wrappedLines) {
-          drawCenteredText(gfx, line.c_str(), textY);
+          drawCenteredText(line.c_str(), textY);
           textY += lineHeight;
         }
 

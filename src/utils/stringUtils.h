@@ -20,40 +20,43 @@ std::vector<std::string> splitLines(const std::string& text) {
   }
   return lines;
 }
-
-// Vibe coded, im too lazy for this logic
-std::vector<std::string> wrapText(Adafruit_GFX& gfx, const std::string& text, uint16_t maxPixelWidth) {
+std::vector<std::string> wrapText(U8G2_FOR_ADAFRUIT_GFX& u8g2, const std::string& text, uint16_t maxPixelWidth) {
   std::vector<std::string> lines;
   std::istringstream words(text);
   std::string word;
   std::string currentLine;
 
-  int16_t x1, y1;
-  uint16_t tw, th;
-
   while (words >> word) {
     std::string candidate = currentLine.empty() ? word : currentLine + " " + word;
-    gfx.getTextBounds(candidate.c_str(), 0, 0, &x1, &y1, &tw, &th);
 
-    if (tw <= maxPixelWidth) {
+    if (u8g2.getUTF8Width(candidate.c_str()) <= maxPixelWidth) {
       currentLine = candidate;
     } else {
       if (!currentLine.empty()) {
         lines.push_back(currentLine);
       }
-      // If a single word is wider than the card, hard-break it character by character
-      gfx.getTextBounds(word.c_str(), 0, 0, &x1, &y1, &tw, &th);
-      if (tw > maxPixelWidth) {
+
+      // If a single word is wider than the card, hard-break it safely by UTF-8 codepoint
+      if (u8g2.getUTF8Width(word.c_str()) > maxPixelWidth) {
         std::string chunk;
-        for (char c : word) {
-          std::string nextChunk = chunk + c;
-          gfx.getTextBounds(nextChunk.c_str(), 0, 0, &x1, &y1, &tw, &th);
-          if (tw > maxPixelWidth && !chunk.empty()) {
+        for (size_t i = 0; i < word.size(); ) {
+          // Determine byte length of the current UTF-8 character (1 to 4 bytes)
+          size_t charLen = 1;
+          uint8_t lead = static_cast<uint8_t>(word[i]);
+          if ((lead & 0xE0) == 0xC0) charLen = 2;
+          else if ((lead & 0xF0) == 0xE0) charLen = 3;
+          else if ((lead & 0xF8) == 0xF0) charLen = 4;
+
+          std::string utf8Char = word.substr(i, charLen);
+          std::string nextChunk = chunk + utf8Char;
+
+          if (u8g2.getUTF8Width(nextChunk.c_str()) > maxPixelWidth && !chunk.empty()) {
             lines.push_back(chunk);
-            chunk = std::string(1, c);
+            chunk = utf8Char;
           } else {
             chunk = nextChunk;
           }
+          i += charLen;
         }
         currentLine = chunk;
       } else {

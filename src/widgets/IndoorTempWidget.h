@@ -11,8 +11,8 @@ class IndoorTempWidget : public BaseWidget {
     char tempStr[32] = "";
 
   public:
-    IndoorTempWidget(int16_t topLeftCornerX, int16_t topLeftCornerY, int16_t width, int16_t height, int16_t borderRadius, DHT& dht)
-      : BaseWidget(topLeftCornerX, topLeftCornerY, width, height, borderRadius, defaultUpdateInterval), dht(dht) {}
+    IndoorTempWidget(int16_t topLeftCornerX, int16_t topLeftCornerY, int16_t width, int16_t height, int16_t borderRadius, U8G2_FOR_ADAFRUIT_GFX& u8g2Ref, DHT& dht)
+      : BaseWidget(topLeftCornerX, topLeftCornerY, width, height, borderRadius, u8g2Ref, defaultUpdateInterval), dht(dht) {}
     
     bool fetchData() override {
       int newHumidity = static_cast<int>(round(dht.readHumidity()));
@@ -26,11 +26,9 @@ class IndoorTempWidget : public BaseWidget {
 
     void draw(Adafruit_GFX& gfx) override {
       drawCardFrame(gfx);
-      gfx.setTextColor(0x0000);
-      gfx.setFont(&FreeSans9pt7b);
-      gfx.setTextSize(1);
-      snprintf(tempStr, sizeof(tempStr), "Indoor: %d ºC, Humidity: %d%%", temp, humidity);
+      u8g2.setFont(NORMAL_TEXT_FONT); 
+      snprintf(tempStr, sizeof(tempStr), "Indoor: %d °C, Humidity: %d%%", temp, humidity);
+      drawCenteredText(tempStr, topLeftCornerY + height / 2 + 5);
 
-      drawCenteredText(gfx, tempStr, topLeftCornerY + height / 2 + 5);
     }
 };

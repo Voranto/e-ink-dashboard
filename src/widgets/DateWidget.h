@@ -8,8 +8,8 @@ class DateWidget : public BaseWidget {
     char dateStr[24] = "";
 
   public:
-    DateWidget(int16_t topLeftCornerX, int16_t topLeftCornerY, int16_t width, int16_t height, int16_t borderRadius = 0)
-      : BaseWidget(topLeftCornerX, topLeftCornerY, width, height, borderRadius, defaultUpdateInterval) {}
+    DateWidget(int16_t topLeftCornerX, int16_t topLeftCornerY, int16_t width, int16_t height, int16_t borderRadius, U8G2_FOR_ADAFRUIT_GFX& u8g2Ref)
+      : BaseWidget(topLeftCornerX, topLeftCornerY, width, height, borderRadius, u8g2Ref,  defaultUpdateInterval) {}
     
     bool fetchData() override {
       struct tm timeinfo;
@@ -25,10 +25,8 @@ class DateWidget : public BaseWidget {
 
     void draw(Adafruit_GFX& gfx) override {
       drawCardFrame(gfx);
-      gfx.setTextColor(0x0000);
-      gfx.setFont(&FreeSans9pt7b);
-      gfx.setTextSize(1);
+      u8g2.setFont(NORMAL_TEXT_FONT );
       
-      drawCenteredText(gfx, dateStr, topLeftCornerY + height / 2 + 5);
+      drawCenteredText(dateStr, topLeftCornerY + height / 2 + 5);
     }
 };

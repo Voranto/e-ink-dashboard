@@ -3,7 +3,8 @@
 #include <GxEPD2_BW.h>
 #include <WiFiClientSecure.h>
 #include <WiFiClient.h>
-
+#include <U8g2_for_Adafruit_GFX.h>
+#include "fonts.h"
 unsigned long defaultUpdateInterval = 1000UL * 60 * 30;
 
 class BaseWidget {
@@ -15,25 +16,23 @@ class BaseWidget {
     int16_t borderRadius;
     bool drawBorder = true;
 
+    U8G2_FOR_ADAFRUIT_GFX& u8g2;
+
     bool dirty = true;
 
     unsigned long updateIntervalMs;
     unsigned long lastUpdateMs = 0;
 
-    void drawCenteredText(Adafruit_GFX& gfx, const char* text, int16_t baselineY) {
-      int16_t x1, y1;
-      uint16_t tw, th;
-      gfx.getTextBounds(text, 0, baselineY, &x1, &y1, &tw, &th);
-      gfx.setCursor(topLeftCornerX + (width - tw) / 2, baselineY);
-      gfx.print(text);
+    void drawCenteredText(const char* text, int16_t baselineY) {
+      int16_t tw = u8g2.getUTF8Width(text);
+      u8g2.setCursor(topLeftCornerX + (width - tw) / 2, baselineY);
+      u8g2.print(text);
     }
 
-    void drawOffsetText(Adafruit_GFX& gfx, const char* text, int16_t baselineY, int16_t offsetX) {
-      int16_t x1, y1;
-      uint16_t tw, th;
-      gfx.getTextBounds(text, 0, baselineY, &x1, &y1, &tw, &th);
-      gfx.setCursor(topLeftCornerX + (width - tw) / 2 + offsetX, baselineY);
-      gfx.print(text);
+    void drawOffsetText(const char* text, int16_t baselineY, int16_t offsetX) {
+      int16_t tw = u8g2.getUTF8Width(text);
+      u8g2.setCursor(topLeftCornerX + (width - tw) / 2 + offsetX, baselineY);
+      u8g2.print(text);
     }
 
     void drawCardFrame(Adafruit_GFX& gfx) {
@@ -42,7 +41,7 @@ class BaseWidget {
     }
   public:
     // borderRadius = -1 to not draw border
-    BaseWidget(int16_t topLeftCornerX, int16_t topLeftCornerY, int16_t width, int16_t height, int16_t borderRadius = 0, unsigned long updateIntervalMs = 30000) {
+    BaseWidget(int16_t topLeftCornerX, int16_t topLeftCornerY, int16_t width, int16_t height, int16_t borderRadius ,U8G2_FOR_ADAFRUIT_GFX& u8g2Ref, unsigned long updateIntervalMs = 30000) : u8g2(u8g2Ref){
       this->topLeftCornerX = topLeftCornerX;
       this->topLeftCornerY = topLeftCornerY;
       this->width = width;

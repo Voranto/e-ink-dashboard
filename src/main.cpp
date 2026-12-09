@@ -17,6 +17,7 @@
 #include "monitor/NbaMonitor.h"
 #include "monitor/TradingMonitor.h"
 #include "pins.h"
+#include <U8g2_for_Adafruit_GFX.h>
 
 // Pins: SCK=13, MOSI=14, CS=15, RST=12, DC=11, BUSY=10
 GxEPD2_BW<GxEPD2_750_T7, GxEPD2_750_T7::HEIGHT> display(
@@ -31,15 +32,18 @@ int16_t defaultBorderRadius = 5;
 // Temp sensor stuff
 DHT dht(TEMP_SENSOR_DATA, DHTTYPE);
 
+// Better fonts with Latin-1 support
+U8G2_FOR_ADAFRUIT_GFX u8g2Fonts;
+
 
 // Display name in pixels
 int16_t NAME_WIDTH = 200;
-NameWidget nameWidget(1, 1, NAME_WIDTH, 40, defaultBorderRadius);
-DateWidget dateWidget(NAME_WIDTH + 2, 1, 130, 40, defaultBorderRadius);
-WeatherWidget weatherWidget(NAME_WIDTH + 134, 1, 90, 40, defaultBorderRadius, sharedClientSecure);
-IndoorTempWidget indoorTempWidget(NAME_WIDTH + 226, 1, 240, 40, defaultBorderRadius, dht);
+NameWidget nameWidget(1, 1, NAME_WIDTH, 40, defaultBorderRadius,u8g2Fonts);
+DateWidget dateWidget(NAME_WIDTH + 2, 1, 130, 40,defaultBorderRadius, u8g2Fonts);
+WeatherWidget weatherWidget(NAME_WIDTH + 134, 1, 90, 40, defaultBorderRadius,u8g2Fonts, sharedClientSecure);
+IndoorTempWidget indoorTempWidget(NAME_WIDTH + 226, 1, 260, 40, defaultBorderRadius,u8g2Fonts , dht);
 
-MonitoringWidget monitoringWidget(1,42, 250 ,300, defaultBorderRadius);
+MonitoringWidget monitoringWidget(1,42, 250 ,300, defaultBorderRadius, u8g2Fonts);
 
 NbaMonitor sasMonitor("SAS", sharedClientSecure);
 NbaMonitor gswMonitor("GSW", sharedClientSecure);
@@ -49,7 +53,7 @@ TradingMonitor anthropicMonitor("ANT", sharedClientSecure);
 TradingMonitor googleMonitor("GOOGL", sharedClientSecure);
 TradingMonitor microsoftMonitor("MSFT", sharedClientSecure);
 
-TodoWidget todoWidget(253, 42, 250, 300, defaultBorderRadius, sharedClient);
+TodoWidget todoWidget(253, 42, 250, 300, defaultBorderRadius,u8g2Fonts, sharedClient);
 
 BaseWidget* widgets[] = { &dateWidget, &nameWidget, &weatherWidget, &monitoringWidget, &todoWidget, &indoorTempWidget};
 constexpr size_t WIDGET_COUNT = sizeof(widgets) / sizeof(widgets[0]);
@@ -73,6 +77,7 @@ void setup() {
   initWIFI();
 
   initTime();
+  initRedrawDashboardButton();
 
   dht.begin();
   Serial.println("DHT11 Temperature & Humidity Sensor Started");
@@ -89,7 +94,15 @@ void setup() {
   SPI.begin(DISPLAY_SCK, -1, DISPLAY_MOSI, DISPLAY_CS);
   display.init(115200, true, 20, false);
   display.setRotation(0);
+
+  u8g2Fonts.begin(display);
+  u8g2Fonts.setFontMode(1);
+  u8g2Fonts.setForegroundColor(GxEPD_BLACK);
+  u8g2Fonts.setBackgroundColor(GxEPD_WHITE);
 }
+
+
+bool lastRedrawDasboardButton = LOW;
 
 void loop()
 {
@@ -102,10 +115,13 @@ void loop()
     }
   }
 
+  bool currentRedrawDasboardButton = digitalRead(REDRAW_DASHBOARD_BUTTON);
+
   // Only refresh the physical screen if at least one widget's data changed
-  if (anyDirty) {
+  if (anyDirty || (lastRedrawDasboardButton == LOW && currentRedrawDasboardButton == HIGH)) {
     redrawDashboard();
   }
+  lastRedrawDasboardButton = currentRedrawDasboardButton;
 
   delay(5000);
 }
