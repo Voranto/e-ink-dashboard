@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <SPI.h>
 #include <GxEPD2_BW.h>
+#include <epd/GxEPD2_750_T7.h>
 #include <Fonts/FreeMonoBold18pt7b.h>
 #include <WiFi.h>
 #include <time.h>
@@ -11,6 +12,8 @@
 #include "widgets/WeatherWidget.h"
 #include "widgets/MonitoringWidget.h"
 #include "monitor/NbaMonitor.h"
+#include "monitor/TradingMonitor.h"
+
 // Pins: SCK=13, MOSI=14, CS=15, RST=12, DC=11, BUSY=10
 GxEPD2_BW<GxEPD2_750_T7, GxEPD2_750_T7::HEIGHT> display(
   GxEPD2_750_T7(15, 11, 12, 10)
@@ -27,6 +30,11 @@ MonitoringWidget monitoringWidget(1,42, 250 ,300, defaultBorderRadius);
 
 NbaMonitor sasMonitor("SAS");
 NbaMonitor gswMonitor("GSW");
+
+TradingMonitor nvdaMonitor("NVDA");
+TradingMonitor anthropicMonitor("ANT");
+TradingMonitor googleMonitor("GOOGL");
+
 
 BaseWidget* widgets[] = { &dateWidget, &nameWidget, &weatherWidget, &monitoringWidget };
 constexpr size_t WIDGET_COUNT = sizeof(widgets) / sizeof(widgets[0]);
@@ -53,6 +61,9 @@ void setup() {
 
   monitoringWidget.addMonitor(&sasMonitor);
   monitoringWidget.addMonitor(&gswMonitor);
+  monitoringWidget.addMonitor(&nvdaMonitor);
+  monitoringWidget.addMonitor(&anthropicMonitor);
+  monitoringWidget.addMonitor(&googleMonitor);
 
   SPI.begin(13, -1, 14, 15);
   display.init(115200, true, 20, false);

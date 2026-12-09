@@ -12,7 +12,7 @@ class NbaMonitor : public BaseMonitor {
   private:
     std::string teamName;
     std::string url = "https://api.balldontlie.io/v1/";
-    int teamId;
+    int teamId = -1;
     HTTPClient http;
     WiFiClientSecure client;
     
@@ -65,7 +65,10 @@ class NbaMonitor : public BaseMonitor {
     }
     
     bool update() override {
-      this->teamId = this->getTeamId();
+      if (!this->teamId <= 0) {
+        this->teamId = this->getTeamId();
+      }
+      
       
       time_t today = getToday();
       time_t yesterday = today - 86400;
