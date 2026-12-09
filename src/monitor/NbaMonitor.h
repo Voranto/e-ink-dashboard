@@ -20,6 +20,7 @@ class NbaMonitor : public BaseMonitor {
     std::string nextGameHomeTeam;
     std::string nextGameAwayTeam;
     std::string nextGameStatus;
+    bool hasData = false;
 
   public:
     NbaMonitor(std::string teamName) {
@@ -106,6 +107,7 @@ class NbaMonitor : public BaseMonitor {
             nextGameHomeTeam = std::string(home);
             nextGameStatus   = std::string(status);
             nextGameDateTime = std::string(datetime);
+            hasData = true;
             return true;
           }    
         } else {
@@ -116,12 +118,12 @@ class NbaMonitor : public BaseMonitor {
         Serial.printf("HTTP Error: %d (%s)\n", httpCode, http.errorToString(httpCode).c_str());
         http.end();
       }
-      
+      hasData = false;
       return false;
     }
 
     std::string getInfo() override {
-      if (!update()) {
+      if (!hasData) {
         return "Error updating";
       }
       time_t now;

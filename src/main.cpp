@@ -26,6 +26,7 @@ WeatherWidget weatherWidget(NAME_WIDTH + 134, 1, 90, 40, defaultBorderRadius);
 MonitoringWidget monitoringWidget(1,42, 250 ,300, defaultBorderRadius);
 
 NbaMonitor sasMonitor("SAS");
+NbaMonitor gswMonitor("GSW");
 
 BaseWidget* widgets[] = { &dateWidget, &nameWidget, &weatherWidget, &monitoringWidget };
 constexpr size_t WIDGET_COUNT = sizeof(widgets) / sizeof(widgets[0]);
@@ -51,7 +52,7 @@ void setup() {
   initTime();
 
   monitoringWidget.addMonitor(&sasMonitor);
-
+  monitoringWidget.addMonitor(&gswMonitor);
 
   SPI.begin(13, -1, 14, 15);
   display.init(115200, true, 20, false);

@@ -40,11 +40,14 @@ class MonitoringWidget : public BaseWidget {
 
       gfx.setFont(&FreeSans9pt7b);
       gfx.setTextSize(1);
-      int16_t cursorY = topLeftCornerY + 50; 
+      int16_t cursorY = topLeftCornerY + 38; 
 
       for (BaseMonitor* monitor : monitors) {
-        drawCenteredText(gfx, monitor->getInfo().c_str(), cursorY);
-        cursorY += 22;
+        gfx.drawLine(topLeftCornerX, cursorY, topLeftCornerX + width, cursorY, 0x0000);
+
+        drawCenteredText(gfx, monitor->getInfo().c_str(), cursorY + 24);
+        cursorY += 36;
       }
+      gfx.drawLine(topLeftCornerX, cursorY, topLeftCornerX + width, cursorY, 0x0000);
     }
 };
