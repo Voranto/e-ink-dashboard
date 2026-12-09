@@ -45,7 +45,7 @@ class TradingMonitor : public BaseMonitor {
         }
     
       } else {
-        Serial.printf("HTTP Error: %d (%s)\n", httpCode, http.errorToString(httpCode).c_str());
+        Serial.printf("Trading HTTP Error: %d (%s)\n", httpCode, http.errorToString(httpCode).c_str());
         http.end();
       }
       hasData = false;

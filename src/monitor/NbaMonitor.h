@@ -12,7 +12,6 @@ class NbaMonitor : public BaseMonitor {
     std::string teamName;
     std::string url = "https://api.balldontlie.io/v1/";
     int teamId = -1;
-    HTTPClient http;
     WiFiClientSecure& client;
     
     std::string nextGameDateTime;
@@ -28,8 +27,12 @@ class NbaMonitor : public BaseMonitor {
     }
 
     int getTeamId() {
+      HTTPClient http;
+      http.setReuse(false);
       http.begin(client, (url + "/teams").c_str());
       http.addHeader("Authorization", BALLDONTLIE_API_KEY);
+      http.setUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
+      http.addHeader("Accept", "application/json");
       int httpCode = http.GET();
       if (httpCode == HTTP_CODE_OK) {
         String payload = http.getString();
@@ -56,7 +59,7 @@ class NbaMonitor : public BaseMonitor {
           Serial.println(error.c_str());
         }
       } else {
-        Serial.printf("HTTP Error: %d (%s)\n", httpCode, http.errorToString(httpCode).c_str());
+        Serial.printf("NBA HTTP Error: %d (%s)\n", httpCode, http.errorToString(httpCode).c_str());
         http.end();
       }
     
@@ -79,9 +82,12 @@ class NbaMonitor : public BaseMonitor {
       strftime(startDate, sizeof(startDate), "%Y-%m-%d", &utcTm);
       
       std::string endpoint = url + "/games?per_page=2&team_ids[]=" + std::to_string(teamId) + "&start_date=" + startDate;
-
+      HTTPClient http;
+      http.setReuse(false);
       http.begin(client, endpoint.c_str());
       http.addHeader("Authorization", BALLDONTLIE_API_KEY);
+      http.setUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
+      http.addHeader("Accept", "application/json");
       int httpCode = http.GET();
       if (httpCode == HTTP_CODE_OK) {
         String payload = http.getString();
@@ -118,7 +124,7 @@ class NbaMonitor : public BaseMonitor {
         }
     
       } else {
-        Serial.printf("HTTP Error: %d (%s)\n", httpCode, http.errorToString(httpCode).c_str());
+        Serial.printf("NBA HTTP Error: %d (%s)\n", httpCode, http.errorToString(httpCode).c_str());
         http.end();
       }
       hasData = false;

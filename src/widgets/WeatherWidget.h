@@ -54,7 +54,6 @@ class WeatherWidget : public BaseWidget {
     char tempStr[24] = "";
     std::string iconSrc;
 
-    HTTPClient http;
     WiFiClientSecure& client;
     std::string url = "https://api.openweathermap.org/data/2.5/weather?lat=" + std::to_string(LATITUDE) + 
                   "&lon=" + std::to_string(LONGITUDE) + "&units=metric" +
@@ -66,7 +65,12 @@ class WeatherWidget : public BaseWidget {
       }
     
     bool fetchData() override {
+      HTTPClient http;
+      http.setReuse(false);
       http.begin(client, url.c_str());
+
+      http.setUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
+      http.addHeader("Accept", "application/json");
       int httpCode = http.GET();
       if (httpCode == HTTP_CODE_OK) {
         String payload = http.getString();          
@@ -86,15 +90,13 @@ class WeatherWidget : public BaseWidget {
           }
           lastTemp = currentTempInt;
           iconSrc = icon;
-          Serial.println(temperature);
-          Serial.println(iconSrc.c_str());
           return true;
         } else {
           Serial.print("JSON Error: ");
           Serial.println(error.c_str());
         }
       } else {
-        Serial.printf("HTTP Error: %d (%s)\n", httpCode, http.errorToString(httpCode).c_str());
+        Serial.printf("Weather HTTP Error: %d (%s)\n", httpCode, http.errorToString(httpCode).c_str());
         http.end();
       }
       
@@ -102,7 +104,6 @@ class WeatherWidget : public BaseWidget {
     }
 
     void drawIcon(Adafruit_GFX& gfx) {
-      Serial.println("Drawing icon");
       for (const auto& entry : iconTable) {
         if (iconSrc == entry.code) {
           gfx.drawXBitmap(
@@ -113,7 +114,6 @@ class WeatherWidget : public BaseWidget {
             entry.height,
             0x0000
           );
-          Serial.println("Found icon");
           return;
         }
       }    
