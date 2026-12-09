@@ -1,9 +1,9 @@
 #pragma once
 #include <tuple>
 #include <GxEPD2_BW.h>
-#include <esp32_cert_bundle.h>
+#include <WiFiClientSecure.h>
 
-unsigned long defaultUpdateInterval = 1000 * 60 * 30;
+unsigned long defaultUpdateInterval = 1000UL * 60 * 30;
 
 class BaseWidget {
   protected:

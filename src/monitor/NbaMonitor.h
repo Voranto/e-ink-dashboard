@@ -3,7 +3,6 @@
 #include <Fonts/FreeSans9pt7b.h>
 #include "secrets.h"
 #include <HTTPClient.h>
-#include <WiFiClientSecure.h>
 #include <ArduinoJson.h>
 #include "utils/timeUtils.h"
 
@@ -14,7 +13,7 @@ class NbaMonitor : public BaseMonitor {
     std::string url = "https://api.balldontlie.io/v1/";
     int teamId = -1;
     HTTPClient http;
-    WiFiClientSecure client;
+    WiFiClientSecure& client;
     
     std::string nextGameDateTime;
     std::string nextGameHomeTeam;
@@ -23,7 +22,7 @@ class NbaMonitor : public BaseMonitor {
     bool hasData = false;
 
   public:
-    NbaMonitor(std::string teamName) {
+    NbaMonitor(std::string teamName , WiFiClientSecure& sharedClient) : client(sharedClient) {
       this->teamName = teamName;
       client.setCACertBundle(x509_crt_bundle, x509_crt_bundle_len);
     }
@@ -65,8 +64,9 @@ class NbaMonitor : public BaseMonitor {
     }
     
     bool update() override {
-      if (!this->teamId <= 0) {
+      if (!(this->teamId <= 0)) {
         this->teamId = this->getTeamId();
+        if (this->teamId <= 0) return false;
       }
       
       

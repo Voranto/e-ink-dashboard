@@ -4,7 +4,6 @@
 #include <HTTPClient.h>
 #include "secrets.h"
 #include <ArduinoJson.h>
-#include <WiFiClientSecure.h>
 #include "icons/weather/sun.xbm"
 #include "icons/weather/moon.xbm"
 #include "icons/weather/cloud_sun.xbm"
@@ -56,19 +55,17 @@ class WeatherWidget : public BaseWidget {
     std::string iconSrc;
 
     HTTPClient http;
-    WiFiClientSecure client;
+    WiFiClientSecure& client;
     std::string url = "https://api.openweathermap.org/data/2.5/weather?lat=" + std::to_string(LATITUDE) + 
                   "&lon=" + std::to_string(LONGITUDE) + "&units=metric" +
                   "&appid=" + WEATHER_API_KEY;
 
   public:
-    WeatherWidget(int16_t topLeftCornerX, int16_t topLeftCornerY, int16_t width, int16_t height, int16_t borderRadius = 0)
-      : BaseWidget(topLeftCornerX, topLeftCornerY, width, height, borderRadius, defaultUpdateInterval) {
+    WeatherWidget(int16_t topLeftCornerX, int16_t topLeftCornerY, int16_t width, int16_t height, int16_t borderRadius, WiFiClientSecure& sharedClient)
+      : BaseWidget(topLeftCornerX, topLeftCornerY, width, height, borderRadius, defaultUpdateInterval), client(sharedClient) {
       }
     
     bool fetchData() override {
-      
-      client.setCACertBundle(x509_crt_bundle, x509_crt_bundle_len);
       http.begin(client, url.c_str());
       int httpCode = http.GET();
       if (httpCode == HTTP_CODE_OK) {

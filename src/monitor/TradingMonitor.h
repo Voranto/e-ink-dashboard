@@ -3,7 +3,6 @@
 #include <Fonts/FreeSans9pt7b.h>
 #include "secrets.h"
 #include <HTTPClient.h>
-#include <WiFiClientSecure.h>
 #include <ArduinoJson.h>
 #include <format>
 
@@ -15,11 +14,11 @@ class TradingMonitor : public BaseMonitor {
     float percentChange = 0.0f;
     bool hasData = false;
 
-    WiFiClientSecure client;
+    WiFiClientSecure& client;
     HTTPClient http;
 
   public:
-  TradingMonitor(std::string ticker) {
+  TradingMonitor(std::string ticker, WiFiClientSecure& sharedClient) : client(sharedClient) {
       this->ticker = ticker;
       client.setCACertBundle(x509_crt_bundle, x509_crt_bundle_len);
     }
