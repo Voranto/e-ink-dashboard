@@ -11,14 +11,16 @@
 #include "widgets/DateWidget.h"
 #include "widgets/NameWidget.h"
 #include "widgets/WeatherWidget.h"
+#include "widgets/IndoorTempWidget.h"
 #include "widgets/MonitoringWidget.h"
 #include "widgets/TodoWidget.h"
 #include "monitor/NbaMonitor.h"
 #include "monitor/TradingMonitor.h"
+#include "pins.h"
 
 // Pins: SCK=13, MOSI=14, CS=15, RST=12, DC=11, BUSY=10
 GxEPD2_BW<GxEPD2_750_T7, GxEPD2_750_T7::HEIGHT> display(
-  GxEPD2_750_T7(15, 11, 12, 10)
+  GxEPD2_750_T7(DISPLAY_CS, DISPLAY_DC, DISPLAY_RST, DISPLAY_BUSY)
 );
 
 WiFiClientSecure sharedClientSecure;
@@ -26,11 +28,17 @@ WiFiClient sharedClient;
 
 int16_t defaultBorderRadius = 5;
 
+// Temp sensor stuff
+DHT dht(TEMP_SENSOR_DATA, DHTTYPE);
+
+
 // Display name in pixels
 int16_t NAME_WIDTH = 200;
 NameWidget nameWidget(1, 1, NAME_WIDTH, 40, defaultBorderRadius);
 DateWidget dateWidget(NAME_WIDTH + 2, 1, 130, 40, defaultBorderRadius);
 WeatherWidget weatherWidget(NAME_WIDTH + 134, 1, 90, 40, defaultBorderRadius, sharedClientSecure);
+IndoorTempWidget indoorTempWidget(NAME_WIDTH + 226, 1, 240, 40, defaultBorderRadius, dht);
+
 MonitoringWidget monitoringWidget(1,42, 250 ,300, defaultBorderRadius);
 
 NbaMonitor sasMonitor("SAS", sharedClientSecure);
@@ -43,7 +51,7 @@ TradingMonitor microsoftMonitor("MSFT", sharedClientSecure);
 
 TodoWidget todoWidget(253, 42, 250, 300, defaultBorderRadius, sharedClient);
 
-BaseWidget* widgets[] = { &dateWidget, &nameWidget, &weatherWidget, &monitoringWidget, &todoWidget};
+BaseWidget* widgets[] = { &dateWidget, &nameWidget, &weatherWidget, &monitoringWidget, &todoWidget, &indoorTempWidget};
 constexpr size_t WIDGET_COUNT = sizeof(widgets) / sizeof(widgets[0]);
 
 void redrawDashboard() {
@@ -66,6 +74,9 @@ void setup() {
 
   initTime();
 
+  dht.begin();
+  Serial.println("DHT11 Temperature & Humidity Sensor Started");
+
   sharedClientSecure.setCACertBundle(x509_crt_bundle, x509_crt_bundle_len);
 
   monitoringWidget.addMonitor(&sasMonitor);
@@ -75,7 +86,7 @@ void setup() {
   monitoringWidget.addMonitor(&googleMonitor);
   monitoringWidget.addMonitor(&microsoftMonitor);
 
-  SPI.begin(13, -1, 14, 15);
+  SPI.begin(DISPLAY_SCK, -1, DISPLAY_MOSI, DISPLAY_CS);
   display.init(115200, true, 20, false);
   display.setRotation(0);
 }
