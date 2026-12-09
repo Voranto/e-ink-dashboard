@@ -22,7 +22,7 @@ class MonitoringWidget : public BaseWidget {
         if (!monitor->update()) {
           allOk = false;
         }
-        delay(1000);
+        delay(100);
       }
       return allOk;
     }
