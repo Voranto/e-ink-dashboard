@@ -1,3 +1,4 @@
+#pragma once
 #include <sstream>
 #include <string>
 #include <vector>
@@ -69,4 +70,11 @@ std::vector<std::string> wrapText(U8G2_FOR_ADAFRUIT_GFX& u8g2, const std::string
     lines.push_back(currentLine);
   }
   return lines;
+}
+
+String trimRight(String line, String suffix) {
+  while (line.endsWith(suffix)) {
+    line.remove(line.length() - 1);
+  }
+  return line;
 }

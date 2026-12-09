@@ -14,6 +14,7 @@
 #include "widgets/IndoorTempWidget.h"
 #include "widgets/MonitoringWidget.h"
 #include "widgets/TodoWidget.h"
+#include "widgets/CalendarWidget.h"
 #include "monitor/NbaMonitor.h"
 #include "monitor/TradingMonitor.h"
 #include "pins.h"
@@ -54,8 +55,9 @@ TradingMonitor googleMonitor("GOOGL", sharedClientSecure);
 TradingMonitor microsoftMonitor("MSFT", sharedClientSecure);
 
 TodoWidget todoWidget(253, 42, 250, 300, defaultBorderRadius,u8g2Fonts, sharedClient);
+CalendarWidget calendarWidget(505, 42, 250, 300, defaultBorderRadius,u8g2Fonts, sharedClientSecure);
 
-BaseWidget* widgets[] = { &dateWidget, &nameWidget, &weatherWidget, &monitoringWidget, &todoWidget, &indoorTempWidget};
+BaseWidget* widgets[] = { &dateWidget, &nameWidget, &weatherWidget, &monitoringWidget, &todoWidget, &indoorTempWidget, &calendarWidget};
 constexpr size_t WIDGET_COUNT = sizeof(widgets) / sizeof(widgets[0]);
 
 void redrawDashboard() {

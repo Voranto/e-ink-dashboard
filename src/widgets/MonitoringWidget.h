@@ -36,7 +36,7 @@ class MonitoringWidget : public BaseWidget {
     void draw(Adafruit_GFX& gfx) override {
       drawCardFrame(gfx);
       u8g2.setFont(TITLE_TEXT_FONT);
-      drawCenteredText(this->title.c_str(), topLeftCornerY + 25);
+      drawCenteredText(this->title.c_str(), topLeftCornerY + 30);
 
       u8g2.setFont(NORMAL_TEXT_FONT);
       int16_t cursorY = topLeftCornerY + 38; 

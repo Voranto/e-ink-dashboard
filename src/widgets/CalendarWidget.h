@@ -1,0 +1,168 @@
+#pragma once
+#include <Fonts/FreeSans9pt7b.h>
+#include "BaseWidget.h"
+#include <HTTPClient.h>
+#include "secrets.h"
+#include <ArduinoJson.h>
+#include "utils/stringUtils.h"
+#include "utils/timeUtils.h"
+
+struct CalendarEvent {
+  time_t startEpoch;
+  bool isAllDay;
+  std::string summary;
+};
+
+class CalendarWidget : public BaseWidget {
+  private:
+    std::vector<CalendarEvent> events;
+    std::string title = "Calendar";
+
+    WiFiClientSecure& client;
+    std::string url = CALENDAR_ICS;
+
+  public:
+    CalendarWidget(int16_t topLeftCornerX, int16_t topLeftCornerY, int16_t width, int16_t height, int16_t borderRadius, U8G2_FOR_ADAFRUIT_GFX& u8g2Ref, WiFiClientSecure& sharedClient)
+      : BaseWidget(topLeftCornerX, topLeftCornerY, width, height, borderRadius, u8g2Ref, defaultUpdateInterval), client(sharedClient) {
+      }
+    
+    bool fetchData() override {
+      HTTPClient http;
+
+      time_t now;
+      time(&now);
+      struct tm todayTm;
+      localtime_r(&now, &todayTm);
+      todayTm.tm_hour = 0;
+      todayTm.tm_min = 0;
+      todayTm.tm_sec = 0;
+      time_t startOfToday = mktime(&todayTm);
+
+      std::vector<CalendarEvent> upcoming;
+      WiFiClient* stream = http.getStreamPtr();
+
+      bool inEvent = false;
+      CalendarEvent currentEvent;
+      std::string lastField;
+
+      http.setReuse(false);
+      http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
+      http.begin(client, url.c_str());
+
+      http.setUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
+      http.addHeader("Accept", "application/json");
+      int httpCode = http.GET();
+      if (httpCode == HTTP_CODE_OK) {
+        WiFiClient* stream = http.getStreamPtr();  
+        
+        while (http.connected() && stream->available()) {
+          String rawLine = stream->readStringUntil('\n');
+          rawLine = trimRight(rawLine, "\r");
+
+          std::string line(rawLine.c_str());
+          if (line.empty()) continue;
+
+          if (line[0] == ' ') {
+            if (inEvent && lastField == "SUMMARY") {
+              currentEvent.summary += line.substr(1);
+            }
+            continue;
+          }
+
+          if (line == "BEGIN:VEVENT") {
+            inEvent = true;
+            currentEvent = {0, false, ""};
+            lastField = "";
+          } else if (line == "END:VEVENT") {
+            if (inEvent && currentEvent.startEpoch >= startOfToday && !currentEvent.summary.empty()) {
+              upcoming.push_back(currentEvent);
+            }
+            inEvent = false;
+          } else if (inEvent) {
+            if (line.rfind("DTSTART", 0) == 0) {
+              size_t colon = line.find(':');
+              if (colon != std::string::npos) {
+                currentEvent.startEpoch = parseIcsDateTime(line.substr(colon + 1), currentEvent.isAllDay);
+              }
+              lastField = "DTSTART";
+            } else if (line.rfind("SUMMARY:", 0) == 0) {
+              currentEvent.summary = line.substr(8);
+              size_t pos = 0;
+              while ((pos = currentEvent.summary.find("\\,", pos)) != std::string::npos) {
+                currentEvent.summary.replace(pos, 2, ",");
+                pos += 1;
+              }
+              lastField = "SUMMARY";
+            } else {
+              lastField = "";
+            }
+          }  
+        }
+        http.end();
+        // Sort upcoming events earliest-first and keep top 5
+        std::sort(upcoming.begin(), upcoming.end(), [](const CalendarEvent& a, const CalendarEvent& b) {
+          return a.startEpoch < b.startEpoch;
+        });
+        if (upcoming.size() > 5) {
+          upcoming.resize(5);
+        }
+
+        events = std::move(upcoming);
+        return true;
+        
+      } else {
+        Serial.printf("Calendar HTTP Error: %d (%s)\n", httpCode, http.errorToString(httpCode).c_str());
+        http.end();
+      }
+      
+      return false;
+    }
+
+    void draw(Adafruit_GFX& gfx) override {
+      drawCardFrame(gfx);
+      u8g2.setFont(TITLE_TEXT_FONT);
+      drawCenteredText(this->title.c_str(), topLeftCornerY + 30);
+
+      u8g2.setFont(NORMAL_TEXT_FONT);
+      int16_t cursorY = topLeftCornerY + 38;
+
+      if (events.empty()) {
+        gfx.drawLine(topLeftCornerX, cursorY, topLeftCornerX + width, cursorY, 0x0000);
+        drawCenteredText("No upcoming events", cursorY + 24);
+        return;
+      }
+
+      const uint16_t maxTextWidth = width - 16;
+      const int16_t lineHeight = 20;
+      const int16_t bottomLimit = topLeftCornerY + height - 10;
+
+      for (const CalendarEvent& ev : events) {
+        if (cursorY + 36 > topLeftCornerY + height) break;
+
+        gfx.drawLine(topLeftCornerX, cursorY, topLeftCornerX + width, cursorY, 0x0000);
+        
+        struct tm evTm;
+        localtime_r(&ev.startEpoch, &evTm);
+        char prefix[20];
+        if (ev.isAllDay) {
+          strftime(prefix, sizeof(prefix), "%d.%m. ", &evTm);
+        } else {
+          strftime(prefix, sizeof(prefix), "%d.%m. %H:%M ", &evTm);
+        }
+
+        std::string label = std::string(prefix) + ev.summary;
+        std::vector<std::string> wrappedLines = wrapText(u8g2, label, maxTextWidth);
+        int16_t textY = cursorY + 22;
+        int16_t blockHeight = 12 + (wrappedLines.size() * lineHeight);
+        if (cursorY + blockHeight > bottomLimit) {
+          break;
+        }
+        for (const std::string& line : wrappedLines) {
+          drawCenteredText(line.c_str(), textY);
+          textY += lineHeight;
+        }
+        cursorY += blockHeight;
+      }
+      gfx.drawLine(topLeftCornerX, cursorY, topLeftCornerX + width, cursorY, 0x0000);
+    }
+};
