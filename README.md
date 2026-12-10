@@ -7,3 +7,7 @@
 - Docker container status?
 - Nba stats for certain players
 - Weather Forecast widget
+- WIFI/Bluetooth symbol widget 
+- Add partial refreshes widgets
+- triple dots for overflow widget
+- battery investigation

@@ -81,6 +81,8 @@ void setup() {
   initTime();
   initRedrawDashboardButton();
 
+  pinMode(BRIGHTNESS_SENSOR, INPUT);
+
   dht.begin();
   Serial.println("DHT11 Temperature & Humidity Sensor Started");
 
@@ -110,13 +112,14 @@ void loop()
 {
   unsigned long now = millis();
   bool anyDirty = false;
+  int isDark = digitalRead(BRIGHTNESS_SENSOR);
 
   bool currentRedrawDasboardButton = digitalRead(REDRAW_DASHBOARD_BUTTON);
   bool buttonPressed = (lastRedrawDasboardButton == LOW && currentRedrawDasboardButton == HIGH);
   lastRedrawDasboardButton = currentRedrawDasboardButton;
 
   for (size_t i = 0; i < WIDGET_COUNT; i++) {
-    if (widgets[i]->tick(now, buttonPressed)) {
+    if (!isDark && widgets[i]->tick(now, buttonPressed)) {
       anyDirty = true;
     }
   }
@@ -124,7 +127,7 @@ void loop()
   
 
   // Only refresh the physical screen if at least one widget's data changed
-  if (anyDirty || buttonPressed) {
+  if ((!isDark && anyDirty) || buttonPressed) {
     redrawDashboard();
   }
   lastRedrawDasboardButton = currentRedrawDasboardButton;
