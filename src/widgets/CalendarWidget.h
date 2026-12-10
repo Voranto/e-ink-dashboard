@@ -19,7 +19,7 @@ class CalendarWidget : public BaseWidget {
     std::string title = "Calendar";
 
     WiFiClientSecure& client;
-    std::string url = CALENDAR_ICS;
+    std::vector<std::string> urls = CALENDAR_ICS_URLS;
 
   public:
     CalendarWidget(int16_t topLeftCornerX, int16_t topLeftCornerY, int16_t width, int16_t height, int16_t borderRadius, U8G2_FOR_ADAFRUIT_GFX& u8g2Ref, WiFiClientSecure& sharedClient)
@@ -39,66 +39,77 @@ class CalendarWidget : public BaseWidget {
       time_t startOfToday = mktime(&todayTm);
 
       std::vector<CalendarEvent> upcoming;
-      WiFiClient* stream = http.getStreamPtr();
+      bool anySuccess = false;
 
-      bool inEvent = false;
-      CalendarEvent currentEvent;
-      std::string lastField;
+      for (const std::string& url : urls) {
+        bool inEvent = false;
+        CalendarEvent currentEvent;
+        std::string lastField;
 
-      http.setReuse(false);
-      http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
-      http.begin(client, url.c_str());
+        http.setReuse(false);
+        http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
+        http.begin(client, url.c_str());
 
-      http.setUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
-      http.addHeader("Accept", "application/json");
-      int httpCode = http.GET();
-      if (httpCode == HTTP_CODE_OK) {
-        WiFiClient* stream = http.getStreamPtr();  
-        
-        while (http.connected() && stream->available()) {
-          String rawLine = stream->readStringUntil('\n');
-          rawLine = trimRight(rawLine, "\r");
+        http.setUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
+        http.addHeader("Accept", "application/json");
+        int httpCode = http.GET();
+        if (httpCode == HTTP_CODE_OK) {
+          anySuccess = true;
+          WiFiClient* stream = http.getStreamPtr();  
+          
+          while (http.connected() && stream->available()) {
+            String rawLine = stream->readStringUntil('\n');
+            rawLine = trimRight(rawLine, "\r");
 
-          std::string line(rawLine.c_str());
-          if (line.empty()) continue;
+            std::string line(rawLine.c_str());
+            if (line.empty()) continue;
 
-          if (line[0] == ' ') {
-            if (inEvent && lastField == "SUMMARY") {
-              currentEvent.summary += line.substr(1);
-            }
-            continue;
-          }
-
-          if (line == "BEGIN:VEVENT") {
-            inEvent = true;
-            currentEvent = {0, false, ""};
-            lastField = "";
-          } else if (line == "END:VEVENT") {
-            if (inEvent && currentEvent.startEpoch >= startOfToday && !currentEvent.summary.empty()) {
-              upcoming.push_back(currentEvent);
-            }
-            inEvent = false;
-          } else if (inEvent) {
-            if (line.rfind("DTSTART", 0) == 0) {
-              size_t colon = line.find(':');
-              if (colon != std::string::npos) {
-                currentEvent.startEpoch = parseIcsDateTime(line.substr(colon + 1), currentEvent.isAllDay);
+            if (line[0] == ' ') {
+              if (inEvent && lastField == "SUMMARY") {
+                currentEvent.summary += line.substr(1);
               }
-              lastField = "DTSTART";
-            } else if (line.rfind("SUMMARY:", 0) == 0) {
-              currentEvent.summary = line.substr(8);
-              size_t pos = 0;
-              while ((pos = currentEvent.summary.find("\\,", pos)) != std::string::npos) {
-                currentEvent.summary.replace(pos, 2, ",");
-                pos += 1;
-              }
-              lastField = "SUMMARY";
-            } else {
+              continue;
+            }
+
+            if (line == "BEGIN:VEVENT") {
+              inEvent = true;
+              currentEvent = {0, false, ""};
               lastField = "";
-            }
-          }  
+            } else if (line == "END:VEVENT") {
+              if (inEvent && currentEvent.startEpoch >= startOfToday && !currentEvent.summary.empty()) {
+                upcoming.push_back(currentEvent);
+              }
+              inEvent = false;
+            } else if (inEvent) {
+              if (line.rfind("DTSTART", 0) == 0) {
+                size_t colon = line.find(':');
+                if (colon != std::string::npos) {
+                  currentEvent.startEpoch = parseIcsDateTime(line.substr(colon + 1), currentEvent.isAllDay);
+                }
+                lastField = "DTSTART";
+              } else if (line.rfind("SUMMARY:", 0) == 0) {
+                currentEvent.summary = line.substr(8);
+                size_t pos = 0;
+                while ((pos = currentEvent.summary.find("\\,", pos)) != std::string::npos) {
+                  currentEvent.summary.replace(pos, 2, ",");
+                  pos += 1;
+                }
+                lastField = "SUMMARY";
+              } else {
+                lastField = "";
+              }
+            }  
+          }
+          http.end();
+        } else {
+          Serial.printf("Calendar HTTP Error: %d (%s)\n", httpCode, http.errorToString(httpCode).c_str());
+          http.end();
         }
-        http.end();
+
+        if (!anySuccess) {
+          return false;
+        }
+        
         // Sort upcoming events earliest-first and keep top 5
         std::sort(upcoming.begin(), upcoming.end(), [](const CalendarEvent& a, const CalendarEvent& b) {
           return a.startEpoch < b.startEpoch;
@@ -110,11 +121,7 @@ class CalendarWidget : public BaseWidget {
         events = std::move(upcoming);
         return true;
         
-      } else {
-        Serial.printf("Calendar HTTP Error: %d (%s)\n", httpCode, http.errorToString(httpCode).c_str());
-        http.end();
-      }
-      
+      } 
       return false;
     }
 
