@@ -7,6 +7,8 @@
 #include "utils/timeUtils.h"
 
 // Team names have to be entered as abbreviations (e,g ATL for the Atlanta Hawks)
+// Cannot monitor > 5 teams at once
+// At startup, it may error because team IDs have to be fetched. Wait 2 minutes, hit redraw dashboard
 class NbaMonitor : public BaseMonitor {
   private:
     std::string teamName;

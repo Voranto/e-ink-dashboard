@@ -48,6 +48,7 @@ MonitoringWidget monitoringWidget(1,42, 250 ,300, defaultBorderRadius, u8g2Fonts
 
 NbaMonitor sasMonitor("SAS", sharedClientSecure);
 NbaMonitor gswMonitor("GSW", sharedClientSecure);
+NbaMonitor phiMonitor("PHI", sharedClientSecure);
 
 TradingMonitor nvdaMonitor("NVDA", sharedClientSecure);
 TradingMonitor anthropicMonitor("ANT", sharedClientSecure);
@@ -89,6 +90,7 @@ void setup() {
   sharedClientSecure.setCACertBundle(x509_crt_bundle, x509_crt_bundle_len);
 
   monitoringWidget.addMonitor(&sasMonitor);
+  monitoringWidget.addMonitor(&phiMonitor);
   monitoringWidget.addMonitor(&gswMonitor);
   monitoringWidget.addMonitor(&nvdaMonitor);
   monitoringWidget.addMonitor(&anthropicMonitor);
