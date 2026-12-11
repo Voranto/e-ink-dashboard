@@ -15,6 +15,7 @@
 #include "widgets/MonitoringWidget.h"
 #include "widgets/TodoWidget.h"
 #include "widgets/CalendarWidget.h"
+#include "widgets/WifiWidget.h"
 #include "monitor/NbaMonitor.h"
 #include "monitor/TradingMonitor.h"
 #include "pins.h"
@@ -43,6 +44,7 @@ NameWidget nameWidget(1, 1, NAME_WIDTH, 40, defaultBorderRadius,u8g2Fonts);
 DateWidget dateWidget(NAME_WIDTH + 2, 1, 130, 40,defaultBorderRadius, u8g2Fonts);
 WeatherWidget weatherWidget(NAME_WIDTH + 134, 1, 90, 40, defaultBorderRadius,u8g2Fonts, sharedClientSecure);
 IndoorTempWidget indoorTempWidget(NAME_WIDTH + 226, 1, 260, 40, defaultBorderRadius,u8g2Fonts , dht);
+WifiWidget wifiWidget(NAME_WIDTH + 488, 1, 100, 40, defaultBorderRadius, u8g2Fonts);
 
 MonitoringWidget monitoringWidget(1,42, 250 ,300, defaultBorderRadius, u8g2Fonts);
 
@@ -58,7 +60,7 @@ TradingMonitor microsoftMonitor("MSFT", sharedClientSecure);
 TodoWidget todoWidget(253, 42, 250, 300, defaultBorderRadius,u8g2Fonts, sharedClient);
 CalendarWidget calendarWidget(505, 42, 250, 300, defaultBorderRadius,u8g2Fonts, sharedClientSecure);
 
-BaseWidget* widgets[] = { &dateWidget, &nameWidget, &weatherWidget, &monitoringWidget, &todoWidget, &indoorTempWidget, &calendarWidget};
+BaseWidget* widgets[] = { &dateWidget, &nameWidget, &weatherWidget, &monitoringWidget, &todoWidget, &indoorTempWidget, &calendarWidget, &wifiWidget};
 constexpr size_t WIDGET_COUNT = sizeof(widgets) / sizeof(widgets[0]);
 
 void redrawDashboard() {

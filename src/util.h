@@ -4,11 +4,19 @@ void initWIFI() {
   WiFi.begin(WIFI_SSID, WIFI_PASS);
   Serial.print("Connecting to Wi-Fi");
 
-  while (WiFi.status() != WL_CONNECTED) {
+  // 5 seconds worth of attempts
+  int attempts = 0;
+  while (WiFi.status() != WL_CONNECTED && attempts < 10) {
     delay(500);
     Serial.print(".");
+    attempts += 1;
   }
-  Serial.println(" connected!");
+  if (attempts == 10) {
+    Serial.println(" failed!");
+  }
+  else {
+    Serial.println(" connected!");
+  }
 }
 
 const char* tzInfo    = "CET-1CEST,M3.5.0,M10.5.0/3";
@@ -20,11 +28,20 @@ void initTime() {
   // Wait until NTP actually returns valid time before drawing
   struct tm timeinfo;
   Serial.print("Waiting for NTP sync");
-  while (!getLocalTime(&timeinfo)) {
-    delay(500);
+  // 5 seconds worth of attempts
+  int attempts = 0;
+  while (!getLocalTime(&timeinfo) && attempts < 10) {
+    // Reduced delay because getLocalTime has itw own delay.
+    delay(50);
     Serial.print(".");
+    attempts += 1;
   }
-  Serial.println(" synced!");
+  if (attempts == 10) {
+    Serial.println(" failed!");
+  }
+  else {
+    Serial.println(" synced!");
+  }
 }
 
 void initRedrawDashboardButton() {
