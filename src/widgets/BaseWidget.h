@@ -53,12 +53,16 @@ class BaseWidget {
       this->updateIntervalMs = updateIntervalMs;
     }
   
-    std::tuple<int16_t,int16_t> getOrigin() {
-      return std::make_tuple(topLeftCornerX, topLeftCornerY);
+    std::pair<int16_t,int16_t> getOrigin() {
+      return std::make_pair(topLeftCornerX, topLeftCornerY);
     }
 
-    std::tuple<int16_t,int16_t> getDimensions() {
-      return std::make_tuple(width, height);
+    std::pair<int16_t,int16_t> getDimensions() {
+      return std::make_pair(width, height);
+    }
+
+    void setBorderless() {
+      this->drawBorder = false;
     }
 
     bool tick(unsigned long nowMs, bool force = false) {
