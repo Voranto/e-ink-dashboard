@@ -6,6 +6,7 @@
 #include <ArduinoJson.h>
 #include "utils/stringUtils.h"
 #include "utils/timeUtils.h"
+#define OVERFLOW_BUFFER_HEIGHT 15
 
 struct CalendarEvent {
   time_t startEpoch;
@@ -161,7 +162,10 @@ class CalendarWidget : public BaseWidget {
         std::vector<std::string> wrappedLines = wrapText(u8g2, label, maxTextWidth);
         int16_t textY = cursorY + 22;
         int16_t blockHeight = 12 + (wrappedLines.size() * lineHeight);
-        if (cursorY + blockHeight > bottomLimit) {
+
+        // Add a bit of buffer so that "..." doesn't get squeezed
+        if (cursorY + blockHeight + OVERFLOW_BUFFER_HEIGHT > bottomLimit) {
+          drawCenteredText("...More...", textY);
           break;
         }
         for (const std::string& line : wrappedLines) {

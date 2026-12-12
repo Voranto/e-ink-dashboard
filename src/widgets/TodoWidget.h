@@ -7,6 +7,8 @@
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
 #include "utils/stringUtils.h"
+
+#define OVERFLOW_BUFFER_HEIGHT 15
 class TodoWidget : public BaseWidget {
   private:
     std::vector<std::string> todos;
@@ -66,13 +68,15 @@ class TodoWidget : public BaseWidget {
         if (wrappedLines.empty()) continue;
 
         int16_t blockHeight = 12 + (wrappedLines.size() * lineHeight);
-        if (cursorY + blockHeight > bottomLimit) {
+        int16_t textY = cursorY + 22;
+        if (cursorY + blockHeight + OVERFLOW_BUFFER_HEIGHT > bottomLimit) {
+          drawCenteredText("...More...", textY);
           break;
         }
 
         gfx.drawLine(topLeftCornerX, cursorY, topLeftCornerX + width, cursorY, 0x0000);
 
-        int16_t textY = cursorY + 22;
+        
         for (const std::string& line : wrappedLines) {
           drawCenteredText(line.c_str(), textY);
           textY += lineHeight;

@@ -8,6 +8,4 @@
 - Nba stats for certain players
 - Weather Forecast widget
 - Add partial refreshes widgets
-- triple dots for overflow widget
 - battery investigation
-- Widget groups (shared border)
