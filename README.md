@@ -9,3 +9,5 @@
 - Weather Forecast widget
 - Add partial refreshes widgets
 - battery investigation
+- Ifdef structure for undefined secrets
+- Define widgets in a .conf file, instead of in main.

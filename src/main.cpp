@@ -32,8 +32,9 @@ WiFiClient sharedClient;
 int16_t defaultBorderRadius = 5;
 
 // Temp sensor stuff
+#ifdef TEMP_SENSOR_DATA
 DHT dht(TEMP_SENSOR_DATA, DHTTYPE);
-
+#endif
 // Better fonts with Latin-1 support
 U8G2_FOR_ADAFRUIT_GFX u8g2Fonts;
 
@@ -78,16 +79,22 @@ void redrawDashboard() {
 
 void setup() {
   Serial.begin(115200);
-
+#ifdef WIFI_SSID && WIFI_PASS
   initWIFI();
-
+#endif
   initTime();
+
+#ifdef REDRAW_DASHBOARD_BUTTON
   initRedrawDashboardButton();
-
+#endif
+#ifdef BRIGHTNESS_SENSOR
   pinMode(BRIGHTNESS_SENSOR, INPUT);
+#endif
 
+#ifdef TEMP_SENSOR_DATA
   dht.begin();
   Serial.println("DHT11 Temperature & Humidity Sensor Started");
+#endif
 
   sharedClientSecure.setCACertBundle(x509_crt_bundle, x509_crt_bundle_len);
 
