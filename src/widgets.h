@@ -29,7 +29,7 @@ BaseWidget* makeWidget(JsonObjectConst w, int16_t borderRadius) {
   const char* type = w["type"] | "";
   int16_t x = w["x"], y = w["y"], ww = w["w"], hh = w["h"];
 
-  if (!strcmp(type, "name"))    return new NameWidget(x, y, ww, hh, borderRadius, u8g2Fonts);
+  if (!strcmp(type, "name"))    return new NameWidget(x, y, ww, hh, borderRadius, u8g2Fonts, w["text"]);
   if (!strcmp(type, "date"))    return new DateWidget(x, y, ww, hh, borderRadius, u8g2Fonts);
   if (!strcmp(type, "weather")) return new WeatherWidget(x, y, ww, hh, borderRadius, u8g2Fonts, sharedClientSecure);
   if (!strcmp(type, "indoorTemp"))    return new IndoorTempWidget(x, y, ww, hh, borderRadius, u8g2Fonts, dht);
@@ -52,9 +52,12 @@ BaseWidget* makeWidget(JsonObjectConst w, int16_t borderRadius) {
   if (!strcmp(type, "todo"))    return new TodoWidget(x, y, ww, hh, borderRadius, u8g2Fonts, sharedClient);
   if (!strcmp(type, "calendar"))    return new CalendarWidget(x, y, ww, hh, borderRadius, u8g2Fonts, sharedClientSecure);
   
-  // TODO
   if (!strcmp(type, "group")) {
-    // WidgetGroup group(borderRadius, u8g2Fonts, groupWidgets);
+    std::vector<BaseWidget*> groupWidgets;
+    for (JsonObjectConst m : w["widgets"].as<JsonArrayConst>()) {
+      if (BaseWidget* bw = makeWidget(m, borderRadius)) groupWidgets.push_back(bw);
+    }
+    return new WidgetGroup(borderRadius, u8g2Fonts, groupWidgets);
   }
 
   return nullptr;

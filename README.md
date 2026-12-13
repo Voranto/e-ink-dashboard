@@ -45,11 +45,15 @@ An example format:
   "borderRadius": 5,
   "refreshMinutes": 30,
   "widgets": [
-    { "type": "name",    "x": 1,   "y": 1,  "w": 200, "h": 40, "text": "Voranto's Dashboard" },
-    { "type": "date",    "x": 202, "y": 1,  "w": 130, "h": 40 },
-    { "type": "weather", "x": 334, "y": 1,  "w": 90,  "h": 40 },
-    { "type": "indoorTemp", "x": 426, "y": 1,  "w": 260,  "h": 40 },
-    { "type": "wifi", "x": 688, "y": 1,  "w": 100,  "h": 40 },
+    { "type": "group", "widgets" : 
+    [
+      { "type": "name",    "x": 1,   "y": 1,  "w": 200, "h": 40, "text": "Voranto's Dashboard" },
+      { "type": "date",    "x": 202, "y": 1,  "w": 130, "h": 40 },
+      { "type": "weather", "x": 334, "y": 1,  "w": 90,  "h": 40 },
+      { "type": "indoorTemp", "x": 426, "y": 1,  "w": 260,  "h": 40 },
+      { "type": "wifi", "x": 688, "y": 1,  "w": 100,  "h": 40 }
+    ]
+    },
     { "type": "monitor", "x": 1, "y": 42, "w": 250, "h": 300,
       "monitors": [
         { "type": "nba",   "team": "SAS", "id": 27 },
