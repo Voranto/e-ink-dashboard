@@ -64,19 +64,19 @@ BaseWidget* makeWidget(JsonObjectConst w, int16_t borderRadius) {
   if (!strcmp(type, "indoorTemp"))    return new IndoorTempWidget(x, y, ww, hh, borderRadius, u8g2Fonts, dht);
   if (!strcmp(type, "wifi"))    return new WifiWidget(x, y, ww, hh, borderRadius, u8g2Fonts);
   if (!strcmp(type, "monitor")) {
-    MonitoringWidget monitor(x, y, ww, hh, borderRadius, u8g2Fonts);
+    MonitoringWidget* monitor = new MonitoringWidget(x, y, ww, hh, borderRadius, u8g2Fonts);
     for (JsonObjectConst m : w["monitors"].as<JsonArrayConst>()) {
-      const char* monType = m["type"];
+      const char* monType = m["type"] | "";
       if (!strcmp(monType, "nba")) {
-        NbaMonitor mon(m["team"], sharedClientSecure);
-        monitor.addMonitor(&mon);
+        monitor->addMonitor(new NbaMonitor(std::string(m["team"] | "???"), sharedClientSecure));
       }
-      if (!strcmp(monType, "stock")) {
-        TradingMonitor mon(m["ticker"], sharedClientSecure);
-        monitor.addMonitor(&mon);
+      else if (!strcmp(monType, "stock")) {
+        monitor->addMonitor(new TradingMonitor(std::string(m["ticker"] | "???"), sharedClientSecure));
+      } else {
+        Serial.printf("Unknown monitor type: %s\n", monType);
       }
     }
-    return &monitor;
+    return monitor;
   }
   if (!strcmp(type, "todo"))    return new TodoWidget(x, y, ww, hh, borderRadius, u8g2Fonts, sharedClient);
   if (!strcmp(type, "calendar"))    return new CalendarWidget(x, y, ww, hh, borderRadius, u8g2Fonts, sharedClientSecure);
@@ -94,7 +94,7 @@ bool buildWidgets(const JsonDocument& doc) {
   if (arr.isNull()) return false;
 
   for (JsonObjectConst w : arr) {
-    if (BaseWidget* bw = makeWidget(w, doc["borderRadius"])) widgets.push_back(bw);
+    if (BaseWidget* bw = makeWidget(w, doc["borderRadius"] | 0)) widgets.push_back(bw);
     else Serial.printf("Unknown widget type: %s\n", (const char*)(w["type"] | "?"));
   }
   return !widgets.empty();
@@ -160,6 +160,15 @@ void loop()
 
   // Only refresh the physical screen if at least one widget's data changed
   if ((!isDark && anyDirty) || buttonPressed) {
+    if (buttonPressed && false) {
+      JsonDocument config;
+      if (!fetchConfig(config)) {
+        Serial.println("Failed to fetch config!");
+      }
+      else {
+        buildWidgets(config);
+      }
+    }
     redrawDashboard();
   }
   lastRedrawDasboardButton = currentRedrawDasboardButton;
