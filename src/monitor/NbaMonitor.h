@@ -8,7 +8,42 @@
 
 // Team names have to be entered as abbreviations (e,g ATL for the Atlanta Hawks)
 // Cannot monitor > 5 teams at once
-// At startup, it may error because team IDs have to be fetched. Wait 2 minutes, hit redraw dashboard
+// ID table (from BallDontLie)
+/*
+abbreviation     id full_name
+------------     -- ---------
+ATL               1 Atlanta Hawks
+BOS               2 Boston Celtics
+BKN               3 Brooklyn Nets
+CHA               4 Charlotte Hornets
+CHI               5 Chicago Bulls
+CLE               6 Cleveland Cavaliers
+DAL               7 Dallas Mavericks
+DEN               8 Denver Nuggets
+DET               9 Detroit Pistons
+GSW              10 Golden State Warriors
+HOU              11 Houston Rockets
+IND              12 Indiana Pacers
+LAC              13 LA Clippers
+LAL              14 Los Angeles Lakers
+MEM              15 Memphis Grizzlies
+MIA              16 Miami Heat
+MIL              17 Milwaukee Bucks
+MIN              18 Minnesota Timberwolves
+NOP              19 New Orleans Pelicans
+NYK              20 New York Knicks
+OKC              21 Oklahoma City Thunder
+ORL              22 Orlando Magic
+PHI              23 Philadelphia 76ers
+PHX              24 Phoenix Suns
+POR              25 Portland Trail Blazers
+SAC              26 Sacramento Kings
+SAS              27 San Antonio Spurs
+TOR              28 Toronto Raptors
+UTA              29 Utah Jazz
+WAS              30 Washington Wizards
+*/
+
 class NbaMonitor : public BaseMonitor {
   private:
     std::string teamName;
@@ -23,57 +58,17 @@ class NbaMonitor : public BaseMonitor {
     bool hasData = false;
 
   public:
-    NbaMonitor(std::string teamName , WiFiClientSecure& sharedClient) : client(sharedClient) {
+    NbaMonitor(std::string teamName , int teamId,  WiFiClientSecure& sharedClient) : client(sharedClient) {
       this->teamName = teamName;
+      this->teamId = teamId;
       client.setCACertBundle(x509_crt_bundle, x509_crt_bundle_len);
-    }
-
-    int getTeamId() {
-      HTTPClient http;
-      http.setReuse(false);
-      http.begin(client, (url + "/teams").c_str());
-      http.addHeader("Authorization", BALLDONTLIE_API_KEY);
-      http.setUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
-      http.addHeader("Accept", "application/json");
-      int httpCode = http.GET();
-      if (httpCode == HTTP_CODE_OK) {
-        String payload = http.getString();
-        http.end();
-    
-        // Filter to save RAM on ESP32/ESP8266 (the /teams payload has ~45 teams including historical ones)
-        JsonDocument filter;
-        filter["data"][0]["id"] = true;
-        filter["data"][0]["abbreviation"] = true;
-    
-        JsonDocument doc;
-        DeserializationError error = deserializeJson(doc, payload, DeserializationOption::Filter(filter));
-    
-        if (!error) {
-          for (JsonObject team : doc["data"].as<JsonArray>()) {
-            const char* abbr = team["abbreviation"];
-            if (abbr && strcmp(abbr, teamName.c_str()) == 0) {
-              return team["id"];
-            }
-          }
-          Serial.println("Team abbreviation not found.");
-        } else {
-          Serial.print("JSON Error: ");
-          Serial.println(error.c_str());
-        }
-      } else {
-        Serial.printf("NBA HTTP Error: %d (%s)\n", httpCode, http.errorToString(httpCode).c_str());
-        http.end();
-      }
-    
-      return -1; // Safe fallback on failure
     }
     
     bool update() override {
       if (this->teamId <= 0) {
-        this->teamId = this->getTeamId();
-        if (this->teamId <= 0) return false;
+        Serial.println("TeamID has not been defined for this NBA monitor.");
+        return false;
       }
-      
       
       time_t today = getToday();
       time_t yesterday = today - 86400;

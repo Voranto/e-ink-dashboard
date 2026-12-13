@@ -68,7 +68,7 @@ BaseWidget* makeWidget(JsonObjectConst w, int16_t borderRadius) {
     for (JsonObjectConst m : w["monitors"].as<JsonArrayConst>()) {
       const char* monType = m["type"] | "";
       if (!strcmp(monType, "nba")) {
-        monitor->addMonitor(new NbaMonitor(std::string(m["team"] | "???"), sharedClientSecure));
+        monitor->addMonitor(new NbaMonitor(std::string(m["team"] | "???"), m["id"] | -1 , sharedClientSecure));
       }
       else if (!strcmp(monType, "stock")) {
         monitor->addMonitor(new TradingMonitor(std::string(m["ticker"] | "???"), sharedClientSecure));
@@ -160,15 +160,6 @@ void loop()
 
   // Only refresh the physical screen if at least one widget's data changed
   if ((!isDark && anyDirty) || buttonPressed) {
-    if (buttonPressed && false) {
-      JsonDocument config;
-      if (!fetchConfig(config)) {
-        Serial.println("Failed to fetch config!");
-      }
-      else {
-        buildWidgets(config);
-      }
-    }
     redrawDashboard();
   }
   lastRedrawDasboardButton = currentRedrawDasboardButton;
