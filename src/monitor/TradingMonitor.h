@@ -25,7 +25,7 @@ class TradingMonitor : public BaseMonitor {
     
     bool update() override {
       std::string endpoint = url + "?symbol=" + this->ticker + "&token=" + FINNHUB_API_KEY;
-
+      http.setReuse(false);
       http.begin(client, endpoint.c_str());
       int httpCode = http.GET();
       if (httpCode == HTTP_CODE_OK) {
