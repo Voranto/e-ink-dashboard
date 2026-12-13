@@ -20,7 +20,6 @@ class TradingMonitor : public BaseMonitor {
   public:
   TradingMonitor(std::string ticker, WiFiClientSecure& sharedClient) : client(sharedClient) {
       this->ticker = ticker;
-      client.setCACertBundle(x509_crt_bundle, x509_crt_bundle_len);
     }
     
     bool update() override {

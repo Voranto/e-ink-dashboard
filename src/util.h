@@ -4,6 +4,7 @@
 #include <ArduinoJson.h>
 #include <WiFi.h>
 #include <HTTPClient.h>
+#include "widgets.h"
 
 void initWIFI() {
   WiFi.begin(WIFI_SSID, WIFI_PASS);
@@ -11,12 +12,12 @@ void initWIFI() {
 
   // 5 seconds worth of attempts
   int attempts = 0;
-  while (WiFi.status() != WL_CONNECTED && attempts < 10) {
-    delay(500);
+  while (WiFi.status() != WL_CONNECTED && attempts < 50) {
+    delay(100);
     Serial.print(".");
     attempts += 1;
   }
-  if (attempts == 10) {
+  if (attempts == 50) {
     Serial.println(" failed!");
   }
   else {
@@ -37,7 +38,6 @@ void initTime() {
   int attempts = 0;
   while (!getLocalTime(&timeinfo) && attempts < 10) {
     // Reduced delay because getLocalTime has itw own delay.
-    delay(50);
     Serial.print(".");
     attempts += 1;
   }
@@ -74,4 +74,18 @@ bool fetchConfig(JsonDocument& doc) {
     return false;
   }
   return true;
+}
+
+
+void redrawDashboard(GxEPD2_BW<GxEPD2_750_T7, GxEPD2_750_T7::HEIGHT>& display) {
+  display.setFullWindow();
+  display.fillScreen(GxEPD_WHITE);
+
+  for (size_t i = 0; i < widgets.size(); i++) {
+    widgets[i]->draw(display);
+    widgets[i]->clearDirty();
+  }
+
+  display.display();
+  display.hibernate();
 }

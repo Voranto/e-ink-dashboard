@@ -1,0 +1,72 @@
+#pragma once
+#include "widgets/DateWidget.h"
+#include "widgets/NameWidget.h"
+#include "widgets/WeatherWidget.h"
+#include "widgets/IndoorTempWidget.h"
+#include "widgets/MonitoringWidget.h"
+#include "widgets/TodoWidget.h"
+#include "widgets/CalendarWidget.h"
+#include "widgets/WifiWidget.h"
+#include "widgets/WidgetGroup.h"
+#include "monitor/NbaMonitor.h"
+#include "monitor/TradingMonitor.h"
+#include <vector>
+
+std::vector<BaseWidget*> widgets;
+
+WiFiClientSecure sharedClientSecure;
+WiFiClient sharedClient;
+
+// Better fonts with Latin-1 support
+U8G2_FOR_ADAFRUIT_GFX u8g2Fonts;
+
+// Temp sensor stuff
+#ifdef TEMP_SENSOR_DATA
+DHT dht(TEMP_SENSOR_DATA, DHTTYPE);
+#endif
+
+BaseWidget* makeWidget(JsonObjectConst w, int16_t borderRadius) {
+  const char* type = w["type"] | "";
+  int16_t x = w["x"], y = w["y"], ww = w["w"], hh = w["h"];
+
+  if (!strcmp(type, "name"))    return new NameWidget(x, y, ww, hh, borderRadius, u8g2Fonts);
+  if (!strcmp(type, "date"))    return new DateWidget(x, y, ww, hh, borderRadius, u8g2Fonts);
+  if (!strcmp(type, "weather")) return new WeatherWidget(x, y, ww, hh, borderRadius, u8g2Fonts, sharedClientSecure);
+  if (!strcmp(type, "indoorTemp"))    return new IndoorTempWidget(x, y, ww, hh, borderRadius, u8g2Fonts, dht);
+  if (!strcmp(type, "wifi"))    return new WifiWidget(x, y, ww, hh, borderRadius, u8g2Fonts);
+  if (!strcmp(type, "monitor")) {
+    MonitoringWidget* monitor = new MonitoringWidget(x, y, ww, hh, borderRadius, u8g2Fonts);
+    for (JsonObjectConst m : w["monitors"].as<JsonArrayConst>()) {
+      const char* monType = m["type"] | "";
+      if (!strcmp(monType, "nba")) {
+        monitor->addMonitor(new NbaMonitor(std::string(m["team"] | "???"), m["id"] | -1 , sharedClientSecure));
+      }
+      else if (!strcmp(monType, "stock")) {
+        monitor->addMonitor(new TradingMonitor(std::string(m["ticker"] | "???"), sharedClientSecure));
+      } else {
+        Serial.printf("Unknown monitor type: %s\n", monType);
+      }
+    }
+    return monitor;
+  }
+  if (!strcmp(type, "todo"))    return new TodoWidget(x, y, ww, hh, borderRadius, u8g2Fonts, sharedClient);
+  if (!strcmp(type, "calendar"))    return new CalendarWidget(x, y, ww, hh, borderRadius, u8g2Fonts, sharedClientSecure);
+  
+  // TODO
+  if (!strcmp(type, "group")) {
+    // WidgetGroup group(borderRadius, u8g2Fonts, groupWidgets);
+  }
+
+  return nullptr;
+}
+
+bool buildWidgets(const JsonDocument& doc) {
+  JsonArrayConst arr = doc["widgets"].as<JsonArrayConst>();
+  if (arr.isNull()) return false;
+
+  for (JsonObjectConst w : arr) {
+    if (BaseWidget* bw = makeWidget(w, doc["borderRadius"] | 0)) widgets.push_back(bw);
+    else Serial.printf("Unknown widget type: %s\n", (const char*)(w["type"] | "?"));
+  }
+  return !widgets.empty();
+}

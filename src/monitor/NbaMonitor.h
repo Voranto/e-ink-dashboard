@@ -61,7 +61,6 @@ class NbaMonitor : public BaseMonitor {
     NbaMonitor(std::string teamName , int teamId,  WiFiClientSecure& sharedClient) : client(sharedClient) {
       this->teamName = teamName;
       this->teamId = teamId;
-      client.setCACertBundle(x509_crt_bundle, x509_crt_bundle_len);
     }
     
     bool update() override {

@@ -11,4 +11,3 @@
 - battery investigation
 - Ifdef structure for undefined secrets
 - Define widgets in a .conf file, instead of in main.
-- Performance upgrades, after 8+ hours, heap is mostly empty
