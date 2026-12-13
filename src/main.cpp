@@ -16,6 +16,7 @@
 #include "widgets/TodoWidget.h"
 #include "widgets/CalendarWidget.h"
 #include "widgets/WifiWidget.h"
+#include "widgets/WidgetGroup.h"
 #include "monitor/NbaMonitor.h"
 #include "monitor/TradingMonitor.h"
 #include "pins.h"
@@ -38,43 +39,65 @@ DHT dht(TEMP_SENSOR_DATA, DHTTYPE);
 // Better fonts with Latin-1 support
 U8G2_FOR_ADAFRUIT_GFX u8g2Fonts;
 
-
-// Display name in pixels
-int16_t NAME_WIDTH = 200;
-NameWidget nameWidget(1, 1, NAME_WIDTH, 40, defaultBorderRadius,u8g2Fonts);
-DateWidget dateWidget(NAME_WIDTH + 2, 1, 130, 40,defaultBorderRadius, u8g2Fonts);
-WeatherWidget weatherWidget(NAME_WIDTH + 134, 1, 90, 40, defaultBorderRadius,u8g2Fonts, sharedClientSecure);
-IndoorTempWidget indoorTempWidget(NAME_WIDTH + 226, 1, 260, 40, defaultBorderRadius,u8g2Fonts , dht);
-WifiWidget wifiWidget(NAME_WIDTH + 488, 1, 100, 40, defaultBorderRadius, u8g2Fonts);
-
-MonitoringWidget monitoringWidget(1,42, 250 ,300, defaultBorderRadius, u8g2Fonts);
-
-NbaMonitor sasMonitor("SAS", sharedClientSecure);
-NbaMonitor gswMonitor("GSW", sharedClientSecure);
-NbaMonitor phiMonitor("PHI", sharedClientSecure);
-
-TradingMonitor nvdaMonitor("NVDA", sharedClientSecure);
-TradingMonitor anthropicMonitor("ANT", sharedClientSecure);
-TradingMonitor googleMonitor("GOOGL", sharedClientSecure);
-TradingMonitor microsoftMonitor("MSFT", sharedClientSecure);
-
-TodoWidget todoWidget(253, 42, 250, 300, defaultBorderRadius,u8g2Fonts, sharedClient);
-CalendarWidget calendarWidget(505, 42, 250, 300, defaultBorderRadius,u8g2Fonts, sharedClientSecure);
-
-BaseWidget* widgets[] = { &dateWidget, &nameWidget, &weatherWidget, &monitoringWidget, &todoWidget, &indoorTempWidget, &calendarWidget, &wifiWidget};
-constexpr size_t WIDGET_COUNT = sizeof(widgets) / sizeof(widgets[0]);
+std::vector<BaseWidget*> widgets;
 
 void redrawDashboard() {
   display.setFullWindow();
   display.fillScreen(GxEPD_WHITE);
 
-  for (size_t i = 0; i < WIDGET_COUNT; i++) {
+  for (size_t i = 0; i < widgets.size(); i++) {
     widgets[i]->draw(display);
     widgets[i]->clearDirty();
   }
 
   display.display();
   display.hibernate();
+}
+
+BaseWidget* makeWidget(JsonObjectConst w, int16_t borderRadius) {
+  const char* type = w["type"] | "";
+  int16_t x = w["x"], y = w["y"], ww = w["w"], hh = w["h"];
+
+  if (!strcmp(type, "name"))    return new NameWidget(x, y, ww, hh, borderRadius, u8g2Fonts);
+  if (!strcmp(type, "date"))    return new DateWidget(x, y, ww, hh, borderRadius, u8g2Fonts);
+  if (!strcmp(type, "weather")) return new WeatherWidget(x, y, ww, hh, borderRadius, u8g2Fonts, sharedClientSecure);
+  if (!strcmp(type, "indoorTemp"))    return new IndoorTempWidget(x, y, ww, hh, borderRadius, u8g2Fonts, dht);
+  if (!strcmp(type, "wifi"))    return new WifiWidget(x, y, ww, hh, borderRadius, u8g2Fonts);
+  if (!strcmp(type, "monitor")) {
+    MonitoringWidget monitor(x, y, ww, hh, borderRadius, u8g2Fonts);
+    for (JsonObjectConst m : w["monitors"].as<JsonArrayConst>()) {
+      const char* monType = m["type"];
+      if (!strcmp(monType, "nba")) {
+        NbaMonitor mon(m["team"], sharedClientSecure);
+        monitor.addMonitor(&mon);
+      }
+      if (!strcmp(monType, "stock")) {
+        TradingMonitor mon(m["ticker"], sharedClientSecure);
+        monitor.addMonitor(&mon);
+      }
+    }
+    return &monitor;
+  }
+  if (!strcmp(type, "todo"))    return new TodoWidget(x, y, ww, hh, borderRadius, u8g2Fonts, sharedClient);
+  if (!strcmp(type, "calendar"))    return new CalendarWidget(x, y, ww, hh, borderRadius, u8g2Fonts, sharedClientSecure);
+  
+  // TODO
+  if (!strcmp(type, "group")) {
+    // WidgetGroup group(borderRadius, u8g2Fonts, groupWidgets);
+  }
+
+  return nullptr;
+}
+
+bool buildWidgets(const JsonDocument& doc) {
+  JsonArrayConst arr = doc["widgets"].as<JsonArrayConst>();
+  if (arr.isNull()) return false;
+
+  for (JsonObjectConst w : arr) {
+    if (BaseWidget* bw = makeWidget(w, doc["borderRadius"])) widgets.push_back(bw);
+    else Serial.printf("Unknown widget type: %s\n", (const char*)(w["type"] | "?"));
+  }
+  return !widgets.empty();
 }
 
 void setup() {
@@ -98,13 +121,13 @@ void setup() {
 
   sharedClientSecure.setCACertBundle(x509_crt_bundle, x509_crt_bundle_len);
 
-  monitoringWidget.addMonitor(&sasMonitor);
-  monitoringWidget.addMonitor(&phiMonitor);
-  monitoringWidget.addMonitor(&gswMonitor);
-  monitoringWidget.addMonitor(&nvdaMonitor);
-  monitoringWidget.addMonitor(&anthropicMonitor);
-  monitoringWidget.addMonitor(&googleMonitor);
-  monitoringWidget.addMonitor(&microsoftMonitor);
+  JsonDocument config;
+  if (!fetchConfig(config)) {
+    Serial.println("Failed to fetch config!");
+  }
+  else {
+    buildWidgets(config);
+  }
 
   SPI.begin(DISPLAY_SCK, -1, DISPLAY_MOSI, DISPLAY_CS);
   display.init(115200, true, 20, false);
@@ -129,13 +152,11 @@ void loop()
   bool buttonPressed = (lastRedrawDasboardButton == LOW && currentRedrawDasboardButton == HIGH);
   lastRedrawDasboardButton = currentRedrawDasboardButton;
 
-  for (size_t i = 0; i < WIDGET_COUNT; i++) {
+  for (size_t i = 0; i < widgets.size(); i++) {
     if (!isDark && widgets[i]->tick(now, buttonPressed)) {
       anyDirty = true;
     }
   }
-
-  
 
   // Only refresh the physical screen if at least one widget's data changed
   if ((!isDark && anyDirty) || buttonPressed) {

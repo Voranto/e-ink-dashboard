@@ -1,5 +1,10 @@
 #pragma once
 #include "pins.h"
+#include "secrets.h"
+#include <ArduinoJson.h>
+#include <WiFi.h>
+#include <HTTPClient.h>
+
 void initWIFI() {
   WiFi.begin(WIFI_SSID, WIFI_PASS);
   Serial.print("Connecting to Wi-Fi");
@@ -46,4 +51,27 @@ void initTime() {
 
 void initRedrawDashboardButton() {
   pinMode(REDRAW_DASHBOARD_BUTTON, INPUT);
+}
+
+bool fetchConfig(JsonDocument& doc) {
+  WiFiClient client;
+  HTTPClient http;
+  http.setReuse(false);
+  http.useHTTP10(true);
+  http.begin(client, CONF_URL);
+
+  int code = http.GET();
+  if (code != HTTP_CODE_OK) {
+    Serial.printf("Config HTTP error: %d\n", code);
+    http.end();
+    return false;
+  }
+
+  DeserializationError err = deserializeJson(doc, http.getStream());
+  http.end();
+  if (err) {
+    Serial.printf("Config JSON error: %s\n", err.c_str());
+    return false;
+  }
+  return true;
 }
