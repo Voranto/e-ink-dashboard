@@ -4,6 +4,7 @@
 #include <ArduinoJson.h>
 #include <WiFi.h>
 #include <HTTPClient.h>
+#include <ESPAsyncWebServer.h> 
 #include "widgets.h"
 
 void initWIFI() {
@@ -48,6 +49,27 @@ void initTime() {
     Serial.println(" synced!");
   }
 }
+
+
+char* getCapabilities() {
+  return "hello";
+}
+
+AsyncWebServer server(80); 
+void startWebServer() {
+  server.on("/hello-world", HTTP_GET, [](AsyncWebServerRequest* request) { 
+    Serial.println("ESP32 Web Server: New request received:");  
+    Serial.println("GET /");
+    request->send(200, "text/html", "hello world"); 
+  }); 
+  server.on("/capabilities", HTTP_GET, [](AsyncWebServerRequest* request) { 
+    Serial.println("ESP32 Web Server: New request received:");  
+    Serial.println("GET /capabilities");
+    request->send(200, "text/json", getCapabilities()); 
+  }); 
+  server.begin();
+}
+
 
 void initRedrawDashboardButton() {
   pinMode(REDRAW_DASHBOARD_BUTTON, INPUT);

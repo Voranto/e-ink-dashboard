@@ -72,9 +72,10 @@ An example format:
 ```
 
 # Roadmap
-- Add Birthday support for calendars
+- Add a small web server to fetch capabilities (fonts, etc)
+- Per-widget font support in the json conf.
 - News widget (Gnews / Hackernews)
-- Pages as a widget(with buttons) 
+- Pages as a widget (with buttons) 
 - More monitors (S&P 500)
 - Notifications (iNotify / Buzzer)
 - Docker container status?
@@ -83,4 +84,3 @@ An example format:
 - Add partial refreshes widgets
 - battery investigation
 - Ifdef structure for undefined secrets
-- Define widgets in a .conf file, instead of in main.

@@ -37,6 +37,8 @@ void setup() {
   Serial.println("DHT11 Temperature & Humidity Sensor Started");
 #endif
 
+  startWebServer();
+
   sharedClientSecure.setCACertBundle(x509_crt_bundle, x509_crt_bundle_len);
 
   JsonDocument config;
