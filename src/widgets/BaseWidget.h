@@ -5,6 +5,7 @@
 #include <WiFiClient.h>
 #include <U8g2_for_Adafruit_GFX.h>
 #include "fonts.h"
+#include "utils/fontTable.h"
 unsigned long defaultUpdateInterval = 1000UL * 60 * 30;
 
 class BaseWidget {
@@ -14,6 +15,9 @@ class BaseWidget {
     int16_t height;
     int16_t width;
     int16_t borderRadius;
+    const char* titleFont;
+    const char* contentFont;
+    
     bool drawBorder = true;
 
     U8G2_FOR_ADAFRUIT_GFX& u8g2;
@@ -41,7 +45,7 @@ class BaseWidget {
     }
   public:
     // borderRadius = -1 to not draw border
-    BaseWidget(int16_t topLeftCornerX, int16_t topLeftCornerY, int16_t width, int16_t height, int16_t borderRadius ,U8G2_FOR_ADAFRUIT_GFX& u8g2Ref, unsigned long updateIntervalMs = 30000) : u8g2(u8g2Ref){
+    BaseWidget(int16_t topLeftCornerX, int16_t topLeftCornerY, int16_t width, int16_t height, int16_t borderRadius ,U8G2_FOR_ADAFRUIT_GFX& u8g2Ref, unsigned long updateIntervalMs, const char* titleFont, const char* contentFont) : u8g2(u8g2Ref){
       this->topLeftCornerX = topLeftCornerX;
       this->topLeftCornerY = topLeftCornerY;
       this->width = width;
@@ -51,6 +55,8 @@ class BaseWidget {
       }
       this->borderRadius = borderRadius;
       this->updateIntervalMs = updateIntervalMs;
+      this->titleFont = titleFont;
+      this->contentFont = contentFont;
     }
   
     std::pair<int16_t,int16_t> getOrigin() {

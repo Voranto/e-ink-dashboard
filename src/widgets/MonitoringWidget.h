@@ -12,8 +12,8 @@ class MonitoringWidget : public BaseWidget {
     std::vector<BaseMonitor*> monitors;
     std::string title = "Monitoring";
   public:
-      MonitoringWidget(int16_t topLeftCornerX, int16_t topLeftCornerY, int16_t width, int16_t height, int16_t borderRadius, U8G2_FOR_ADAFRUIT_GFX& u8g2Ref)
-      : BaseWidget(topLeftCornerX, topLeftCornerY, width, height, borderRadius, u8g2Ref ,defaultUpdateInterval) {
+      MonitoringWidget(int16_t topLeftCornerX, int16_t topLeftCornerY, int16_t width, int16_t height, int16_t borderRadius, U8G2_FOR_ADAFRUIT_GFX& u8g2Ref, const char* titleFont, const char* contentFont)
+      : BaseWidget(topLeftCornerX, topLeftCornerY, width, height, borderRadius, u8g2Ref ,defaultUpdateInterval, titleFont, contentFont) {
       }
     
     bool fetchData() override {
@@ -35,10 +35,10 @@ class MonitoringWidget : public BaseWidget {
 
     void draw(Adafruit_GFX& gfx) override {
       drawCardFrame(gfx);
-      u8g2.setFont(TITLE_TEXT_FONT);
+      u8g2.setFont(findFont(titleFont, TITLE_TEXT_FONT));
       drawCenteredText(this->title.c_str(), topLeftCornerY + 30);
 
-      u8g2.setFont(NORMAL_TEXT_FONT);
+      u8g2.setFont(findFont(contentFont, NORMAL_TEXT_FONT));
       int16_t cursorY = topLeftCornerY + 38; 
 
       for (BaseMonitor* monitor : monitors) {

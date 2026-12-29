@@ -72,7 +72,7 @@ An example format:
 ```
 
 # Roadmap
-- Add a small web server to fetch capabilities (fonts, etc)
+- refresh minutes not working
 - Per-widget font support in the json conf.
 - News widget (Gnews / Hackernews)
 - Pages as a widget (with buttons) 

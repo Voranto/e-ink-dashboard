@@ -1,2 +1,2 @@
-#define NORMAL_TEXT_FONT u8g2_font_helvR14_tf
+#define NORMAL_TEXT_FONT u8g2_font_helvB12_tf
 #define TITLE_TEXT_FONT u8g2_font_helvB18_tf 

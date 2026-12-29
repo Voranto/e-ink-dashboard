@@ -60,8 +60,8 @@ class WeatherWidget : public BaseWidget {
                   "&appid=" + WEATHER_API_KEY;
 
   public:
-    WeatherWidget(int16_t topLeftCornerX, int16_t topLeftCornerY, int16_t width, int16_t height, int16_t borderRadius, U8G2_FOR_ADAFRUIT_GFX& u8g2Ref, WiFiClientSecure& sharedClient)
-      : BaseWidget(topLeftCornerX, topLeftCornerY, width, height, borderRadius, u8g2Ref, defaultUpdateInterval), client(sharedClient) {
+    WeatherWidget(int16_t topLeftCornerX, int16_t topLeftCornerY, int16_t width, int16_t height, int16_t borderRadius, U8G2_FOR_ADAFRUIT_GFX& u8g2Ref, WiFiClientSecure& sharedClient, const char* titleFont, const char* contentFont)
+      : BaseWidget(topLeftCornerX, topLeftCornerY, width, height, borderRadius, u8g2Ref, defaultUpdateInterval, titleFont, contentFont), client(sharedClient) {
       }
     
     bool fetchData() override {
@@ -121,7 +121,7 @@ class WeatherWidget : public BaseWidget {
 
     void draw(Adafruit_GFX& gfx) override {
       drawCardFrame(gfx);
-      u8g2.setFont(NORMAL_TEXT_FONT); 
+      u8g2.setFont(findFont(contentFont, NORMAL_TEXT_FONT)); 
       snprintf(tempStr, sizeof(tempStr), "%d °C", lastTemp);
       drawOffsetText(tempStr, topLeftCornerY + height / 2 + 5, 16);
 

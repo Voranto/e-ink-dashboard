@@ -13,10 +13,7 @@
 #include "pins.h"
 #include <U8g2_for_Adafruit_GFX.h>
 
-// Pins: SCK=13, MOSI=14, CS=15, RST=12, DC=11, BUSY=10
-GxEPD2_BW<GxEPD2_750_T7, GxEPD2_750_T7::HEIGHT> display(
-  GxEPD2_750_T7(DISPLAY_CS, DISPLAY_DC, DISPLAY_RST, DISPLAY_BUSY)
-);
+
 
 void setup() {
   Serial.begin(115200);

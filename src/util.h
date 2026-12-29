@@ -6,6 +6,12 @@
 #include <HTTPClient.h>
 #include <ESPAsyncWebServer.h> 
 #include "widgets.h"
+#include "utils/fontTable.h"
+
+// Pins: SCK=13, MOSI=14, CS=15, RST=12, DC=11, BUSY=10
+GxEPD2_BW<GxEPD2_750_T7, GxEPD2_750_T7::HEIGHT> display(
+  GxEPD2_750_T7(DISPLAY_CS, DISPLAY_DC, DISPLAY_RST, DISPLAY_BUSY)
+);
 
 void initWIFI() {
   WiFi.begin(WIFI_SSID, WIFI_PASS);
@@ -51,8 +57,18 @@ void initTime() {
 }
 
 
-char* getCapabilities() {
-  return "hello";
+String getCapabilities() {
+  JsonDocument doc;
+
+  JsonArray fonts = doc["fonts"].to<JsonArray>();
+  for (const FontEntry& f : fontTable) fonts.add(f.name);
+
+  doc["display"]["width"]  = display.width();
+  doc["display"]["height"] = display.height();
+
+  String out;
+  serializeJson(doc, out);
+  return out;
 }
 
 AsyncWebServer server(80); 
@@ -65,7 +81,7 @@ void startWebServer() {
   server.on("/capabilities", HTTP_GET, [](AsyncWebServerRequest* request) { 
     Serial.println("ESP32 Web Server: New request received:");  
     Serial.println("GET /capabilities");
-    request->send(200, "text/json", getCapabilities()); 
+    request->send(200, "application/json", getCapabilities()); 
   }); 
   server.begin();
 }

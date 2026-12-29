@@ -19,8 +19,8 @@ class TodoWidget : public BaseWidget {
     WiFiClient& client;
     
   public:
-    TodoWidget(int16_t topLeftCornerX, int16_t topLeftCornerY, int16_t width, int16_t height, int16_t borderRadius, U8G2_FOR_ADAFRUIT_GFX& u8g2Ref, WiFiClient& sharedClient)
-      : BaseWidget(topLeftCornerX, topLeftCornerY, width, height, borderRadius, u8g2Ref, defaultUpdateInterval),  client(sharedClient) {}
+    TodoWidget(int16_t topLeftCornerX, int16_t topLeftCornerY, int16_t width, int16_t height, int16_t borderRadius, U8G2_FOR_ADAFRUIT_GFX& u8g2Ref, WiFiClient& sharedClient, const char* titleFont, const char* contentFont)
+      : BaseWidget(topLeftCornerX, topLeftCornerY, width, height, borderRadius, u8g2Ref, defaultUpdateInterval, titleFont, contentFont),  client(sharedClient) {}
     
     bool fetchData() override {
       http.begin(client, url.c_str());
@@ -54,10 +54,10 @@ class TodoWidget : public BaseWidget {
 
     void draw(Adafruit_GFX& gfx) override {
       drawCardFrame(gfx);
-      u8g2.setFont(TITLE_TEXT_FONT);
+      u8g2.setFont(findFont(titleFont, TITLE_TEXT_FONT));
       drawCenteredText(this->title.c_str(), topLeftCornerY + 30);
 
-      u8g2.setFont(NORMAL_TEXT_FONT);
+      u8g2.setFont(findFont(contentFont, NORMAL_TEXT_FONT));
       int16_t cursorY = topLeftCornerY + 38;
       const uint16_t maxTextWidth = width - 16;
       const int16_t lineHeight = 20;
