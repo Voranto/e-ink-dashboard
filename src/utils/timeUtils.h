@@ -4,41 +4,36 @@
 #include <cstdio>
 #include <cstring>
 
+static inline int64_t daysFromCivil(int y, unsigned m, unsigned d) {
+  y -= m <= 2;
+  const int era = (y >= 0 ? y : y - 399) / 400;
+  const unsigned yoe = (unsigned)(y - era * 400);
+  const unsigned doy = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1;
+  const unsigned doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+  return (int64_t)era * 146097 + (int64_t)doe - 719468;
+}
+
+static inline time_t utcToEpoch(int year, int month, int day, int hour, int min, int sec) {
+  return (time_t)(daysFromCivil(year, (unsigned)month, (unsigned)day) * 86400
+                  + hour * 3600 + min * 60 + sec);
+}
+
 // Helper: Parses ISO-8601 UTC string ("2025-01-05T23:00:00.000Z") into epoch seconds
-time_t parseIsoUtc(const std::string& iso) {
-  struct tm tmUtc = {0};
-  if (sscanf(iso.c_str(), "%d-%d-%dT%d:%d:%d",
-             &tmUtc.tm_year, &tmUtc.tm_mon, &tmUtc.tm_mday,
-             &tmUtc.tm_hour, &tmUtc.tm_min, &tmUtc.tm_sec) != 6) {
+inline time_t parseIsoUtc(const std::string& iso) {
+  int y, mo, d, hh, mm, ss;
+  if (sscanf(iso.c_str(), "%d-%d-%dT%d:%d:%d", &y, &mo, &d, &hh, &mm, &ss) != 6) {
     return 0;
   }
-  tmUtc.tm_year -= 1900;
-  tmUtc.tm_mon -= 1;
-
-  // Save current TZ, parse as UTC, then restore local TZ
-  const char* oldTz = getenv("TZ");
-  std::string savedTz = oldTz ? oldTz : "";
-
-  setenv("TZ", "UTC0", 1);
-  tzset();
-  time_t epoch = mktime(&tmUtc);
-
-  if (!savedTz.empty()) {
-    setenv("TZ", savedTz.c_str(), 1);
-  } else {
-    unsetenv("TZ");
-  }
-  tzset();
-
-  return epoch;
+  return utcToEpoch(y, mo, d, hh, mm, ss);
 }
+
 
 time_t getToday() {
   time_t now;
   return time(&now);
 }
 
-time_t parseIcsDateTime(const std::string& val, bool& isAllDay) {
+inline time_t parseIcsDateTime(const std::string& val, bool& isAllDay) {
   struct tm t = {0};
   isAllDay = false;
 
@@ -48,35 +43,25 @@ time_t parseIcsDateTime(const std::string& val, bool& isAllDay) {
     t.tm_mon -= 1;
     t.tm_isdst = -1;
     isAllDay = true;
-    return mktime(&t); 
+    return mktime(&t);                 // local midnight
   }
 
   if (val.length() >= 15) {
-    if (sscanf(val.c_str(), "%4d%2d%2dT%2d%2d%2d",
-               &t.tm_year, &t.tm_mon, &t.tm_mday,
-               &t.tm_hour, &t.tm_min, &t.tm_sec) != 6) {
+    int y, mo, d, hh, mm, ss;
+    if (sscanf(val.c_str(), "%4d%2d%2dT%2d%2d%2d", &y, &mo, &d, &hh, &mm, &ss) != 6) {
       return 0;
     }
-    t.tm_year -= 1900;
-    t.tm_mon -= 1;
-
     if (val.back() == 'Z') {
-      const char* oldTz = getenv("TZ");
-      std::string savedTz = oldTz ? oldTz : "";
-
-      setenv("TZ", "UTC0", 1);
-      tzset();
-      time_t epoch = mktime(&t);
-
-      if (!savedTz.empty()) setenv("TZ", savedTz.c_str(), 1);
-      else unsetenv("TZ");
-      tzset();
-
-      return epoch;
-    } else {
-      t.tm_isdst = -1;
-      return mktime(&t);
+      return utcToEpoch(y, mo, d, hh, mm, ss);   // UTC, no TZ juggling
     }
+    t.tm_year = y - 1900;
+    t.tm_mon = mo - 1;
+    t.tm_mday = d;
+    t.tm_hour = hh;
+    t.tm_min = mm;
+    t.tm_sec = ss;
+    t.tm_isdst = -1;
+    return mktime(&t);                 // floating local time
   }
   return 0;
 }

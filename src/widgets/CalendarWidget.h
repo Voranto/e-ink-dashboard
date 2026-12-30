@@ -6,8 +6,9 @@
 #include <ArduinoJson.h>
 #include "utils/stringUtils.h"
 #include "utils/timeUtils.h"
-#define OVERFLOW_BUFFER_HEIGHT 15
+#include <esp32_cert_bundle.h>
 
+#define OVERFLOW_BUFFER_HEIGHT 15
 struct CalendarEvent {
   time_t startEpoch;
   bool isAllDay;
@@ -28,8 +29,6 @@ class CalendarWidget : public BaseWidget {
       }
     
     bool fetchData() override {
-      HTTPClient http;
-
       time_t now;
       time(&now);
       struct tm todayTm;
@@ -40,90 +39,84 @@ class CalendarWidget : public BaseWidget {
       time_t startOfToday = mktime(&todayTm);
 
       std::vector<CalendarEvent> upcoming;
+      upcoming.reserve(6);
       bool anySuccess = false;
 
+      auto keepEvent = [&](CalendarEvent& ev) {
+        if (ev.startEpoch < startOfToday || ev.summary.empty()) return;
+        upcoming.push_back(std::move(ev));
+        std::sort(upcoming.begin(), upcoming.end(),
+                  [](const CalendarEvent& a, const CalendarEvent& b) { return a.startEpoch < b.startEpoch; });
+        if (upcoming.size() > 5) upcoming.pop_back();
+      };
+    
       for (const std::string& url : urls) {
+        HTTPClient http;
+        HttpGuard guard{http, client};
+        http.setReuse(false);
+        http.useHTTP10(true);
+        http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
+        http.setTimeout(10000);
+        http.begin(client, url.c_str());
+        http.setUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
+        http.addHeader("Accept", "text/calendar");
+    
+        int httpCode = http.GET();
+        if (httpCode != HTTP_CODE_OK) {
+          Serial.printf("Calendar HTTP Error: %d (%s)\n", httpCode, http.errorToString(httpCode).c_str());
+          continue;                                  // try the next URL; guard cleans up
+        }
+        anySuccess = true;
+    
+        WiFiClient* stream = http.getStreamPtr();
         bool inEvent = false;
         CalendarEvent currentEvent;
         std::string lastField;
-
-        http.setReuse(false);
-        http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
-        http.begin(client, url.c_str());
-
-        http.setUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
-        http.addHeader("Accept", "application/json");
-        int httpCode = http.GET();
-        if (httpCode == HTTP_CODE_OK) {
-          anySuccess = true;
-          WiFiClient* stream = http.getStreamPtr();  
-          
-          while (http.connected() && stream->available()) {
-            String rawLine = stream->readStringUntil('\n');
-            rawLine = trimRight(rawLine, "\r");
-
-            std::string line(rawLine.c_str());
-            if (line.empty()) continue;
-
-            if (line[0] == ' ') {
-              if (inEvent && lastField == "SUMMARY") {
-                currentEvent.summary += line.substr(1);
-              }
-              continue;
-            }
-
-            if (line == "BEGIN:VEVENT") {
-              inEvent = true;
-              currentEvent = {0, false, ""};
-              lastField = "";
-            } else if (line == "END:VEVENT") {
-              if (inEvent && currentEvent.startEpoch >= startOfToday && !currentEvent.summary.empty()) {
-                upcoming.push_back(currentEvent);
-              }
-              inEvent = false;
-            } else if (inEvent) {
-              if (line.rfind("DTSTART", 0) == 0) {
-                size_t colon = line.find(':');
-                if (colon != std::string::npos) {
-                  currentEvent.startEpoch = parseIcsDateTime(line.substr(colon + 1), currentEvent.isAllDay);
-                }
-                lastField = "DTSTART";
-              } else if (line.rfind("SUMMARY:", 0) == 0) {
-                currentEvent.summary = line.substr(8);
-                size_t pos = 0;
-                while ((pos = currentEvent.summary.find("\\,", pos)) != std::string::npos) {
-                  currentEvent.summary.replace(pos, 2, ",");
-                  pos += 1;
-                }
-                lastField = "SUMMARY";
-              } else {
-                lastField = "";
-              }
-            }  
+        unsigned long deadline = millis() + 15000;
+    
+        while ((stream->connected() || stream->available()) && millis() < deadline) {
+          if (!stream->available()) { delay(1); continue; }   // data may still be arriving
+          String rawLine = stream->readStringUntil('\n');
+          rawLine = trimRight(rawLine, "\r");
+          std::string line(rawLine.c_str());
+          if (line.empty()) continue;
+    
+          if (line[0] == ' ') {
+            if (inEvent && lastField == "SUMMARY") currentEvent.summary += line.substr(1);
+            continue;
           }
-          http.end();
-        } else {
-          Serial.printf("Calendar HTTP Error: %d (%s)\n", httpCode, http.errorToString(httpCode).c_str());
-          http.end();
+    
+          if (line == "BEGIN:VEVENT") {
+            inEvent = true;
+            currentEvent = {0, false, ""};
+            lastField = "";
+          } else if (line == "END:VEVENT") {
+            if (inEvent) keepEvent(currentEvent);
+            inEvent = false;
+          } else if (inEvent) {
+            if (line.rfind("DTSTART", 0) == 0) {
+              size_t colon = line.find(':');
+              if (colon != std::string::npos)
+                currentEvent.startEpoch = parseIcsDateTime(line.substr(colon + 1), currentEvent.isAllDay);
+              lastField = "DTSTART";
+            } else if (line.rfind("SUMMARY:", 0) == 0) {
+              currentEvent.summary = line.substr(8);
+              size_t pos = 0;
+              while ((pos = currentEvent.summary.find("\\,", pos)) != std::string::npos) {
+                currentEvent.summary.replace(pos, 2, ",");
+                pos += 1;
+              }
+              lastField = "SUMMARY";
+            } else {
+              lastField = "";
+            }
+          }
         }
-
-        if (!anySuccess) {
-          return false;
-        }
-        
-        // Sort upcoming events earliest-first and keep top 5
-        std::sort(upcoming.begin(), upcoming.end(), [](const CalendarEvent& a, const CalendarEvent& b) {
-          return a.startEpoch < b.startEpoch;
-        });
-        if (upcoming.size() > 5) {
-          upcoming.resize(5);
-        }
-
-        events = std::move(upcoming);
-        return true;
-        
-      } 
-      return false;
+      }
+    
+      if (!anySuccess) return false;
+      events = std::move(upcoming);
+      return true;
     }
 
     void draw(Adafruit_GFX& gfx) override {
@@ -176,4 +169,5 @@ class CalendarWidget : public BaseWidget {
       }
       gfx.drawLine(topLeftCornerX, cursorY, topLeftCornerX + width, cursorY, 0x0000);
     }
+    
 };

@@ -42,18 +42,16 @@ inline const std::vector<std::string> CALENDAR_ICS_URLS = {
 An example format:
 ```
 {
-  "borderRadius": 5,
+  "border-radius": 5,
+  "default-title-font": "helvB18",
+  "default-content-font": "helvB12",
   "refreshMinutes": 30,
   "widgets": [
-    { "type": "group", "widgets" : 
-    [
-      { "type": "name",    "x": 1,   "y": 1,  "w": 200, "h": 40, "text": "Voranto's Dashboard" },
-      { "type": "date",    "x": 202, "y": 1,  "w": 130, "h": 40 },
-      { "type": "weather", "x": 334, "y": 1,  "w": 90,  "h": 40 },
-      { "type": "indoorTemp", "x": 426, "y": 1,  "w": 260,  "h": 40 },
-      { "type": "wifi", "x": 688, "y": 1,  "w": 100,  "h": 40 }
-    ]
-    },
+    { "type": "name",    "x": 1,   "y": 1,  "w": 200, "h": 40, "text": "Voranto's Dashboard" },
+    { "type": "date",    "x": 202, "y": 1,  "w": 130, "h": 40 },
+    { "type": "weather", "x": 334, "y": 1,  "w": 90,  "h": 40 },
+    { "type": "indoorTemp", "x": 426, "y": 1,  "w": 260,  "h": 40 },
+    { "type": "wifi", "x": 688, "y": 1,  "w": 100,  "h": 40 },
     { "type": "monitor", "x": 1, "y": 42, "w": 250, "h": 300,
       "monitors": [
         { "type": "nba",   "team": "SAS", "id": 27 },
@@ -73,7 +71,6 @@ An example format:
 
 # Roadmap
 - refresh minutes not working
-- Per-widget font support in the json conf.
 - News widget (Gnews / Hackernews)
 - Pages as a widget (with buttons) 
 - More monitors (S&P 500)

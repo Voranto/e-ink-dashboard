@@ -7,6 +7,12 @@
 #include "fonts.h"
 #include "utils/fontTable.h"
 unsigned long defaultUpdateInterval = 1000UL * 60 * 30;
+struct HttpGuard {
+  HTTPClient& http;
+  WiFiClientSecure& client;
+  ~HttpGuard() { http.end(); client.stop(); }
+};
+
 
 class BaseWidget {
   protected:
