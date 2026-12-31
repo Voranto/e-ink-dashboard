@@ -45,7 +45,7 @@ An example format:
   "border-radius": 5,
   "default-title-font": "helvB18",
   "default-content-font": "helvB12",
-  "refreshMinutes": 30,
+  "refresh-minutes": 30,
   "widgets": [
     { "type": "name",    "x": 1,   "y": 1,  "w": 200, "h": 40, "text": "Voranto's Dashboard" },
     { "type": "date",    "x": 202, "y": 1,  "w": 130, "h": 40 },
@@ -69,7 +69,6 @@ An example format:
 }
 ```
 # Roadmap
-- refresh minutes not working
 - News widget (Gnews / Hackernews)
 - Pages as a widget (with buttons) 
 - More monitors (S&P 500)

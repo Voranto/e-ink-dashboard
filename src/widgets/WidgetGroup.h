@@ -30,7 +30,7 @@ class WidgetGroup : public BaseWidget {
 
   public:
     WidgetGroup(int16_t borderRadius, U8G2_FOR_ADAFRUIT_GFX& u8g2Ref, const std::vector<BaseWidget*>& widgets)
-      : BaseWidget(0, 0, 0, 0, borderRadius, u8g2Ref, 30000, "", "") {
+      : BaseWidget(0, 0, 0, 0, borderRadius, u8g2Ref, defaultUpdateInterval, "", "") {
         for (BaseWidget* w : widgets) {
           this->addWidget(w);
         }

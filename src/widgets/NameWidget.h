@@ -7,7 +7,7 @@ class NameWidget : public BaseWidget {
   std::string displayName;
   public:
     NameWidget(int16_t topLeftCornerX, int16_t topLeftCornerY, int16_t width, int16_t height, int16_t borderRadius, U8G2_FOR_ADAFRUIT_GFX& u8g2Ref, std::string name, const char* titleFont, const char* contentFont)
-      : BaseWidget(topLeftCornerX, topLeftCornerY, width, height, borderRadius, u8g2Ref, 30000, titleFont, contentFont) {
+      : BaseWidget(topLeftCornerX, topLeftCornerY, width, height, borderRadius, u8g2Ref, defaultUpdateInterval, titleFont, contentFont) {
         this->displayName = name;
       }
     

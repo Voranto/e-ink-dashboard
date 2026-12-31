@@ -6,7 +6,8 @@
 #include <U8g2_for_Adafruit_GFX.h>
 #include "fonts.h"
 #include "utils/fontTable.h"
-unsigned long defaultUpdateInterval = 1000UL * 60 * 30;
+unsigned long defaultUpdateInterval;
+
 struct HttpGuard {
   HTTPClient& http;
   WiFiClientSecure& client;
