@@ -68,7 +68,6 @@ An example format:
   ]
 }
 ```
-
 # Roadmap
 - refresh minutes not working
 - News widget (Gnews / Hackernews)

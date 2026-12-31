@@ -64,7 +64,6 @@ class CalendarWidget : public BaseWidget {
         int httpCode = http.GET();
         if (httpCode != HTTP_CODE_OK) {
           Serial.printf("Calendar HTTP Error: %d (%s)\n", httpCode, http.errorToString(httpCode).c_str());
-          continue;                                  // try the next URL; guard cleans up
         }
         anySuccess = true;
     
@@ -114,7 +113,11 @@ class CalendarWidget : public BaseWidget {
         }
       }
     
-      if (!anySuccess) return false;
+      if (!anySuccess) {
+        CalendarEvent errorEvent = {static_cast<std::time_t>(-1) , true, "ERROR"};
+        events = {errorEvent};
+        return true;
+      }
       events = std::move(upcoming);
       return true;
     }
@@ -142,16 +145,21 @@ class CalendarWidget : public BaseWidget {
 
         gfx.drawLine(topLeftCornerX, cursorY, topLeftCornerX + width, cursorY, 0x0000);
         
-        struct tm evTm;
-        localtime_r(&ev.startEpoch, &evTm);
-        char prefix[20];
-        if (ev.isAllDay) {
-          strftime(prefix, sizeof(prefix), "%d.%m. ", &evTm);
-        } else {
-          strftime(prefix, sizeof(prefix), "%d.%m. %H:%M ", &evTm);
+        std::string label;
+        if (ev.startEpoch == static_cast<std::time_t>(-1)) {
+          label = ev.summary;
         }
-
-        std::string label = std::string(prefix) + ev.summary;
+        else {
+          struct tm evTm;
+          localtime_r(&ev.startEpoch, &evTm);
+          char prefix[20];
+          if (ev.isAllDay) {
+            strftime(prefix, sizeof(prefix), "%d.%m. ", &evTm);
+          } else {
+            strftime(prefix, sizeof(prefix), "%d.%m. %H:%M ", &evTm);
+          }
+          label = std::string(prefix) + ev.summary;
+        }
         std::vector<std::string> wrappedLines = wrapText(u8g2, label, maxTextWidth);
         int16_t textY = cursorY + 22;
         int16_t blockHeight = 12 + (wrappedLines.size() * lineHeight);

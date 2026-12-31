@@ -4,7 +4,6 @@
 #include <epd/GxEPD2_750_T7.h>
 #include <Fonts/FreeMonoBold18pt7b.h>
 #include <WiFi.h>
-#include <time.h>
 #include "secrets.h"
 #include "util.h"
 #include <esp32_cert_bundle.h>

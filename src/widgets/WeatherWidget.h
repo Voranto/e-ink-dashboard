@@ -4,6 +4,7 @@
 #include <HTTPClient.h>
 #include "secrets.h"
 #include <ArduinoJson.h>
+#include <optional>
 #include "icons/weather/sun.xbm"
 #include "icons/weather/moon.xbm"
 #include "icons/weather/cloud_sun.xbm"
@@ -50,7 +51,7 @@ const WeatherIcon iconTable[] = {
 
 class WeatherWidget : public BaseWidget {
   private:
-    int lastTemp = -1;
+    std::optional<int> lastTemp = std::nullopt;
     char tempStr[24] = "";
     std::string iconSrc;
 
@@ -94,10 +95,16 @@ class WeatherWidget : public BaseWidget {
         } else {
           Serial.print("JSON Error: ");
           Serial.println(error.c_str());
+          lastTemp = std::nullopt;
+          iconSrc.clear();
+          return true;
         }
       } else {
         Serial.printf("Weather HTTP Error: %d (%s)\n", httpCode, http.errorToString(httpCode).c_str());
+        lastTemp = std::nullopt;
+        iconSrc.clear();
         http.end();
+        return true;
       }
       
       return false;
@@ -121,8 +128,12 @@ class WeatherWidget : public BaseWidget {
 
     void draw(Adafruit_GFX& gfx) override {
       drawCardFrame(gfx);
-      u8g2.setFont(findFont(contentFont, NORMAL_TEXT_FONT)); 
-      snprintf(tempStr, sizeof(tempStr), "%d °C", lastTemp);
+      u8g2.setFont(findFont(contentFont, NORMAL_TEXT_FONT));   
+      if (lastTemp.has_value()) {
+        snprintf(tempStr, sizeof(tempStr), "%d °C", *lastTemp);
+      } else {
+        snprintf(tempStr, sizeof(tempStr), "ERR");
+      }
       drawOffsetText(tempStr, topLeftCornerY + height / 2 + 5, 16);
 
       drawIcon(gfx);

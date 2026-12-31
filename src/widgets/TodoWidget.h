@@ -46,7 +46,9 @@ class TodoWidget : public BaseWidget {
         
       } else {
         Serial.printf("TODO's HTTP Error: %d (%s)\n", httpCode, http.errorToString(httpCode).c_str());
+        this->todos = {"Error"};
         http.end();
+        return true;
       }
       
       return false;
