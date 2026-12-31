@@ -9,8 +9,10 @@
 #include "widgets/WifiWidget.h"
 #include "widgets/WidgetGroup.h"
 #include "widgets/IpWidget.h"
+#include "widgets/WeatherForecastWidget.h"
 #include "monitor/NbaMonitor.h"
 #include "monitor/TradingMonitor.h"
+
 #include <vector>
 #include "utils/fontTable.h"
 
@@ -56,7 +58,7 @@ BaseWidget* makeWidget(JsonObjectConst w, int16_t borderRadius) {
   if (!strcmp(type, "todo"))    return new TodoWidget(x, y, ww, hh, borderRadius, u8g2Fonts, sharedClient, titleFont, contentFont);
   if (!strcmp(type, "calendar"))    return new CalendarWidget(x, y, ww, hh, borderRadius, u8g2Fonts, sharedClientSecure, titleFont, contentFont);
   if (!strcmp(type, "ip"))    return new IpWidget(x, y, ww, hh, borderRadius, u8g2Fonts, titleFont, contentFont);
-  
+  if (!strcmp(type, "weather-forecast"))    return new WeatherForecastWidget(x, y, ww, hh, borderRadius, u8g2Fonts, sharedClientSecure, titleFont, contentFont);
   if (!strcmp(type, "group")) {
     std::vector<BaseWidget*> groupWidgets;
     for (JsonObjectConst m : w["widgets"].as<JsonArrayConst>()) {

@@ -75,7 +75,6 @@ An example format:
 - Notifications (iNotify / Buzzer)
 - Docker container status?
 - Nba stats for certain players
-- Weather Forecast widget
 - Add partial refreshes widgets
 - battery investigation
 - Ifdef structure for undefined secrets
