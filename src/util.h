@@ -43,12 +43,12 @@ void initTime() {
   Serial.print("Waiting for NTP sync");
   // 5 seconds worth of attempts
   int attempts = 0;
-  while (!getLocalTime(&timeinfo) && attempts < 10) {
+  while (!getLocalTime(&timeinfo) && attempts < 2) {
     // Reduced delay because getLocalTime has itw own delay.
     Serial.print(".");
     attempts += 1;
   }
-  if (attempts == 10) {
+  if (attempts == 2) {
     Serial.println(" failed!");
   }
   else {

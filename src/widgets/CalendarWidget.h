@@ -64,6 +64,7 @@ class CalendarWidget : public BaseWidget {
         int httpCode = http.GET();
         if (httpCode != HTTP_CODE_OK) {
           Serial.printf("Calendar HTTP Error: %d (%s)\n", httpCode, http.errorToString(httpCode).c_str());
+          continue;
         }
         anySuccess = true;
     
@@ -115,7 +116,7 @@ class CalendarWidget : public BaseWidget {
     
       if (!anySuccess) {
         CalendarEvent errorEvent = {static_cast<std::time_t>(-1) , true, "ERROR"};
-        events = {errorEvent};
+        this->events = {errorEvent};
         return true;
       }
       events = std::move(upcoming);

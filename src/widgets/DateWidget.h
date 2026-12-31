@@ -13,8 +13,10 @@ class DateWidget : public BaseWidget {
     
     bool fetchData() override {
       struct tm timeinfo;
-      if (!getLocalTime(&timeinfo)) return false;
-
+      if (!getLocalTime(&timeinfo)) {
+        snprintf(dateStr, sizeof(dateStr), "ERROR");
+        return true;
+      }
       // Only mark dirty when the calendar day changes!
       if (timeinfo.tm_yday == lastDay) return false;
 

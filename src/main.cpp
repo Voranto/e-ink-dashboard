@@ -58,6 +58,7 @@ void setup() {
 
 bool lastRedrawDasboardButton = LOW;
 
+bool firstDraw = true;
 void loop()
 {
   unsigned long now = millis();
@@ -75,8 +76,9 @@ void loop()
   }
 
   // Only refresh the physical screen if at least one widget's data changed
-  if ((!isDark && anyDirty) || buttonPressed) {
+  if ((!isDark && anyDirty) || buttonPressed || firstDraw) {
     redrawDashboard(display);
+    firstDraw = false;
   }
   lastRedrawDasboardButton = currentRedrawDasboardButton;
 
