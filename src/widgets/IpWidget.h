@@ -30,6 +30,7 @@ class IpWidget : public BaseWidget {
 
     void draw(Adafruit_GFX& gfx) override {
       drawCardFrame(gfx);
+      u8g2.setFont(findFont(contentFont, NORMAL_TEXT_FONT));
       drawCenteredText(ip.c_str(),  topLeftCornerY + height / 2 + 5);
     }
 };

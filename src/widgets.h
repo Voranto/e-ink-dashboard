@@ -74,7 +74,9 @@ const char* defaultContentFont;
 bool buildWidgets(const JsonDocument& doc) {
   defaultTitleFont = doc["default-title-font"] | "helvB18";
   defaultContentFont = doc["default-content-font"] | "helvB12";
-  defaultUpdateInterval = 1000UL * doc["refresh-minutes"].as<JsonInteger>() * 60;
+  unsigned long refreshMinutes = doc["refresh-minutes"] | 30UL;
+  if (refreshMinutes == 0) refreshMinutes = 30UL;
+  defaultUpdateInterval = refreshMinutes * 60UL * 1000UL;
   JsonArrayConst arr = doc["widgets"].as<JsonArrayConst>();
   if (arr.isNull()) return false;
 
