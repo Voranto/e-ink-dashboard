@@ -22,8 +22,8 @@ class BaseWidget {
     int16_t height;
     int16_t width;
     int16_t borderRadius;
-    const char* titleFont;
-    const char* contentFont;
+    char titleFont[32] = {0};
+    char contentFont[32] = {0};
     
     bool drawBorder = true;
 
@@ -52,7 +52,7 @@ class BaseWidget {
     }
   public:
     // borderRadius = -1 to not draw border
-    BaseWidget(int16_t topLeftCornerX, int16_t topLeftCornerY, int16_t width, int16_t height, int16_t borderRadius ,U8G2_FOR_ADAFRUIT_GFX& u8g2Ref, unsigned long updateIntervalMs, const char* titleFont, const char* contentFont) : u8g2(u8g2Ref){
+    BaseWidget(int16_t topLeftCornerX, int16_t topLeftCornerY, int16_t width, int16_t height, int16_t borderRadius ,U8G2_FOR_ADAFRUIT_GFX& u8g2Ref, unsigned long updateIntervalMs, const char* titleFontIn, const char* contentFontIn) : u8g2(u8g2Ref){
       this->topLeftCornerX = topLeftCornerX;
       this->topLeftCornerY = topLeftCornerY;
       this->width = width;
@@ -62,8 +62,8 @@ class BaseWidget {
       }
       this->borderRadius = borderRadius;
       this->updateIntervalMs = updateIntervalMs;
-      this->titleFont = titleFont;
-      this->contentFont = contentFont;
+      strlcpy(this->titleFont, titleFontIn ? titleFontIn : "", sizeof(this->titleFont));
+      strlcpy(this->contentFont, contentFontIn ? contentFontIn : "", sizeof(this->contentFont));
     }
   
     std::pair<int16_t,int16_t> getOrigin() {

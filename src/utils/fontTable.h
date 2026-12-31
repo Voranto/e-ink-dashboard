@@ -12,6 +12,7 @@ const FontEntry fontTable[] = {
   {"profont12",  u8g2_font_profont12_tf},
 
   // Normal / medium
+  {"helvB10",    u8g2_font_helvB10_tf},
   {"helvB12",    u8g2_font_helvB12_tf},
   {"fub14",      u8g2_font_fub14_tf},
 

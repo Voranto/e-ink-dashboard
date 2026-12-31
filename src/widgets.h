@@ -67,13 +67,11 @@ BaseWidget* makeWidget(JsonObjectConst w, int16_t borderRadius) {
 
   return nullptr;
 }
-const char* defaultTitleFont;
-const char* defaultContentFont;
-
-
+static char defaultTitleFont[32] = "helvB18";
+static char defaultContentFont[32] = "helvB12";
 bool buildWidgets(const JsonDocument& doc) {
-  defaultTitleFont = doc["default-title-font"] | "helvB18";
-  defaultContentFont = doc["default-content-font"] | "helvB12";
+  strlcpy(defaultTitleFont, doc["default-title-font"] | "helvB18", sizeof(defaultTitleFont));
+  strlcpy(defaultContentFont, doc["default-content-font"] | "helvB12", sizeof(defaultContentFont));
   unsigned long refreshMinutes = doc["refresh-minutes"] | 30UL;
   if (refreshMinutes == 0) refreshMinutes = 30UL;
   defaultUpdateInterval = refreshMinutes * 60UL * 1000UL;
