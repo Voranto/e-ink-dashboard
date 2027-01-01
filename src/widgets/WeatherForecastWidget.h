@@ -165,8 +165,8 @@ class WeatherForecastWidget : public BaseWidget {
       const float colWidth = static_cast<float>(this->width) / static_cast<float>(expected);
       const int iconSize = 64;
       const int dayY = topLeftCornerY + 52;
-      const int iconY = topLeftCornerY + height / 2 - 10;
-      const int textY = iconY + iconSize + 8;
+      const int iconY = topLeftCornerY + height / 2 - 8;
+      const int textY = iconY + iconSize + 10;
 
       for (size_t i = 0; i < expected; i++) {
         const int colCenterX = topLeftCornerX + static_cast<int>((i + 0.5f) * colWidth);
